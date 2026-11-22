@@ -42,7 +42,7 @@
     {
       "path": "README.md",
       "version": "3.0.2-pilot",
-      "sha256": "fb000b7a7cec02a8b7ba251f96a1713fda235a11f807dd5d53c4fd57571168d7",
+      "sha256": "93d76b5b399055afef765c050ad9f5e70d79496d292f9eda91ebb78d61f7c90e",
       "type": "guide"
     },
     {
@@ -777,7 +777,7 @@
     {
       "path": "tools/build_family_pdf.py",
       "version": "3.0.2-pilot",
-      "sha256": "1ab4984735dc77e5cacf330769655317ed5ed3a2ef2ce9677f24d3d91c364a74",
+      "sha256": "e7382bbc18dc99cb46c29fbe2c22f40f61fadb99e8bc82285510728dca8d782c",
       "type": "tool"
     },
     {
@@ -802,7 +802,7 @@
       "path": "guide/feedback.md",
       "type": "guide",
       "version": "3.0.2-pilot",
-      "sha256": "430d85a5c8de4cf80c0e7b196f1511db4e9c1b0cce4096298794c82e78a07a98"
+      "sha256": "537724b47a535c20812762bf5a7e26f16cfe02419fc01b04b46a951ed101e261"
     }
   ],
   "empty_directories": [

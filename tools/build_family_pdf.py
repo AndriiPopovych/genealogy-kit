@@ -28,7 +28,7 @@ SOURCE_KINDS = {'family_testimony': 'Родинне свідчення', 'origin
                 'derivative_index': 'Похідний покажчик', 'research_report': 'Дослідницький звіт',
                 'tree_assertion': 'Твердження з дерева', 'catalog': 'Каталог',
                 'historical_copy': 'Історична копія', 'reference_work': 'Довідкова праця'}
-KIT_FEEDBACK_URL = 'https://andriipopovych.github.io/genealogy-kit/#vidhuk'
+KIT_FEEDBACK_URL = 'https://rodovid.popovych.dev/#vidhuk'
 
 
 @dataclass
