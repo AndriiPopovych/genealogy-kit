@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-11",
+  "snapshot_at": "2026-11-22",
   "topic": "Родина Навчальних\nСинтетичний приклад",
   "audience": "owner",
   "record_refs": [
@@ -102,7 +102,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "6420cfff67b7011c34e65efc7054705c784f80188e20e23e6a28f268648ea57f"
+      "sha256": "d977db1d0b7abf74a26eced2935a63f8ca0c8cbeeac03c9bdeac440974152057"
     },
     {
       "path": "originals/act-a.png",
@@ -116,15 +116,15 @@
   "files": [
     {
       "path": "exports/family-report/metrics.json",
-      "sha256": "8b8a6499b3a94422b9b6c0945a6b04ab71b86e6cc2886186e97efba9b3573dee"
+      "sha256": "c82bb67e955b4f78d8ea1cf03c759ff2009364a1fbc018b6ce70c754edc5704c"
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "5b231f147b4b19f38b39a4ef033388689b5a769bfbe16da91b13643e2c36cae8"
+      "sha256": "98c9770acc8c1c0bf68f18c01cb3b27f9ad891d7bfd0f81b49d464ff7bd07496"
     }
   ],
   "privacy_revision": "owner-local",
   "local_status": "current",
   "deployed_status": "not_deployed",
-  "visual_qa": "Модельний огляд усіх 5 відрендерених сторінок, українського тексту, природи зв’язку та 5 внутрішніх переходів; 2026-11-11. Історичних адрес у синтетичному прикладі немає."
+  "visual_qa": "Огляд агентом усіх 5 сторінок у рендері Poppler, українського тексту, повноти наведених рядків і 20 внутрішніх переходів, 2026-11-22. Дві зовнішні адреси перевірено в анотаціях PDF. Доступність вебсторінок із цієї сесії не підтверджено."
 }

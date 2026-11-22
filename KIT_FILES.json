@@ -1,5 +1,5 @@
 {
-  "version": "3.0.1-local",
+  "version": "3.0.2-pilot",
   "schema_version": 1,
   "license": "MIT",
   "files": [
@@ -11,20 +11,20 @@
     },
     {
       "path": "AGENTS.md",
-      "version": "3.0.1-local",
-      "sha256": "d1c8488102e4c8a29c30dd8fff19bb21e3597148b7fdf98315223eb2545af377",
+      "version": "3.0.2-pilot",
+      "sha256": "73dcd4cb2b49e81c7e6455e98795228b519d57b2a3e98189c6c86aae584a6bac",
       "type": "guide"
     },
     {
       "path": "CHANGELOG.md",
-      "version": "3.0.1-local",
-      "sha256": "4c708a56c17e2813dd2fc8580f8275d83b350717cebe52702099a314913ea904",
+      "version": "3.0.2-pilot",
+      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
       "type": "guide"
     },
     {
       "path": "CLAUDE.md",
-      "version": "3.0.1-local",
-      "sha256": "d6c6f4591b33da4bfe5b05e3d3757940f4941510a7d3382586ae39d32121e5b4",
+      "version": "3.0.2-pilot",
+      "sha256": "309443425eec8b7f9df3e2397e6d9e600ede879c46940ab5350e46d3ab545301",
       "type": "guide"
     },
     {
@@ -35,32 +35,32 @@
     },
     {
       "path": "PARALLEL_PROMPT.md",
-      "version": "3.0.1-local",
-      "sha256": "96faf38dbbab75ecceb18a5f83d84d4bc6c38fbb5587cbf4a8c53b3f704df595",
+      "version": "3.0.2-pilot",
+      "sha256": "a35425118f6bb9e724c79a3d16f34f0c9cc5ed1a4674febd1d3952e47aba9524",
       "type": "template"
     },
     {
       "path": "README.md",
-      "version": "3.0.1-local",
-      "sha256": "69143541edfa580217ee300bd75e3fd21e4898c33ef263aa37d52e8298460492",
+      "version": "3.0.2-pilot",
+      "sha256": "fb000b7a7cec02a8b7ba251f96a1713fda235a11f807dd5d53c4fd57571168d7",
       "type": "guide"
     },
     {
       "path": "RESUME_PROMPT.md",
-      "version": "3.0.1-local",
-      "sha256": "c212a70ac327ed37166d3ba3accd122046ed1a31d7f80e449aa708dbbcc76653",
+      "version": "3.0.2-pilot",
+      "sha256": "bcf3316d29acd818eb909ce2a64261f29884ff0e72613f31cba1612eb8935348",
       "type": "template"
     },
     {
       "path": "START_PROMPT.md",
-      "version": "3.0.1-local",
-      "sha256": "7a7f23b95a044cc1cccdd4db07f7ec5f9ee3df6bd055527f7f9e35e008e06af5",
+      "version": "3.0.2-pilot",
+      "sha256": "69682f1dd8f8f350a245b92682ba816cc0f46847324623dfc7306a73f1163283",
       "type": "template"
     },
     {
       "path": "VERSION",
-      "version": "3.0.1-local",
-      "sha256": "dfc62d8eb8486388fa753aeea34be00d31f7e6ae2edec9de872f004d6f861bf8",
+      "version": "3.0.2-pilot",
+      "sha256": "62ac422e832a11bf81b859f9bd00ef1e661284cb98015eb1454f8708fe2a2f3f",
       "type": "guide"
     },
     {
@@ -299,8 +299,8 @@
     },
     {
       "path": "guide/tools_and_memory.md",
-      "version": "3.0.1-local",
-      "sha256": "1abec0e058983e18c7205e753b988f0d0f99e4bc75fb57feffea6434a33628c9",
+      "version": "3.0.2-pilot",
+      "sha256": "e37dd8d017ef33627f372077923cdbbb74d404b5744f2399d03351f4432727e7",
       "type": "guide"
     },
     {
@@ -359,15 +359,15 @@
     },
     {
       "path": "templates/starter/INTAKE.md",
-      "version": "3.0.1-local",
-      "sha256": "6c12aa63f2aeb5341c2c612b838ca7ce6bc829db1eb7addf87b83bbed5178e48",
+      "version": "3.0.2-pilot",
+      "sha256": "385a2854aae75c00400aaa3f3ba9e4042ff9dcdb8b8cb581c12439009c6844c8",
       "type": "template"
     },
     {
       "path": "templates/starter/INTAKE.md",
       "destination": "INTAKE.md",
-      "version": "3.0.1-local",
-      "sha256": "6c12aa63f2aeb5341c2c612b838ca7ce6bc829db1eb7addf87b83bbed5178e48",
+      "version": "3.0.2-pilot",
+      "sha256": "385a2854aae75c00400aaa3f3ba9e4042ff9dcdb8b8cb581c12439009c6844c8",
       "type": "template"
     },
     {
@@ -463,15 +463,15 @@
     },
     {
       "path": "templates/starter/state/current.md",
-      "version": "3.0.1-local",
-      "sha256": "07616474d0e0ced25839f9740006840ab7afd4905880483c94b854afdc2308fe",
+      "version": "3.0.2-pilot",
+      "sha256": "d5b75b0b7eab536ebf3faafed2f7f813c73d7d298a6018924c7228316f13cc4c",
       "type": "template"
     },
     {
       "path": "templates/starter/state/current.md",
       "destination": "state/current.md",
-      "version": "3.0.1-local",
-      "sha256": "07616474d0e0ced25839f9740006840ab7afd4905880483c94b854afdc2308fe",
+      "version": "3.0.2-pilot",
+      "sha256": "d5b75b0b7eab536ebf3faafed2f7f813c73d7d298a6018924c7228316f13cc4c",
       "type": "template"
     },
     {
@@ -680,8 +680,8 @@
     },
     {
       "path": "guide/first_start.md",
-      "version": "3.0.1-local",
-      "sha256": "c11722896e45d61fd97eed34124184242afaf6c6266a49172918a706d347ea8c",
+      "version": "3.0.2-pilot",
+      "sha256": "3f6741e6cc52a60041e18a49c60c9313447efe12e0f988c2b59d5f3769346e19",
       "type": "guide"
     },
     {
@@ -716,68 +716,68 @@
     },
     {
       "path": "guide/research_control.md",
-      "version": "3.0.1-local",
-      "sha256": "6ac48b62a53aed23059a4021633939d95c200b01ecc66c708cf75310b54b9de6",
+      "version": "3.0.2-pilot",
+      "sha256": "369888c4ca8ad41c666ab9404934eb80c8af13cc64d4a5b9e50456eb89327df6",
       "type": "guide"
     },
     {
       "path": "guide/pdf_reports.md",
-      "version": "3.0.1-local",
-      "sha256": "720feb9b3fd74b3e4d49eb204c0f311d68d0abd035d93f41a300f9ca88a75e2b",
+      "version": "3.0.2-pilot",
+      "sha256": "3f32f9e62dd753c2de50d1665fc389432eb15e05b4e7a3c6dfc61d346e6f0d4f",
       "type": "guide"
     },
     {
       "path": "templates/research_route.md",
-      "version": "3.0.1-local",
-      "sha256": "09f01e794f44f302122db2f58de19d85448861e8c6e65f49211c7555244a6d1e",
+      "version": "3.0.2-pilot",
+      "sha256": "295bf32d89774b3f136de2b2ba3d5975c912485c5ff0603f0ff2709d22c94595",
       "type": "template"
     },
     {
       "path": "templates/family_report.json",
-      "version": "3.0.1-local",
-      "sha256": "6f1a12ca370ecfa8ba09d3ab742923de5d0875622423b834884def4fc1feb764",
+      "version": "3.0.2-pilot",
+      "sha256": "ca3df958a7188dce23e4930e5a24aba86141341a6552726e6642ad375d6d2bff",
       "type": "template"
     },
     {
       "path": "examples/synthetic/family_report.json",
-      "version": "3.0.1-local",
-      "sha256": "6420cfff67b7011c34e65efc7054705c784f80188e20e23e6a28f268648ea57f",
+      "version": "3.0.2-pilot",
+      "sha256": "d977db1d0b7abf74a26eced2935a63f8ca0c8cbeeac03c9bdeac440974152057",
       "type": "example"
     },
     {
       "path": "examples/synthetic/research-control-scenarios.md",
-      "version": "3.0.1-local",
-      "sha256": "a8ce564c55600b19179a12ffb9466b0312011cdc43f0c00d1d5f07fab9d74c42",
+      "version": "3.0.2-pilot",
+      "sha256": "acad780a8c45c39381d7d78d6e1508afb761fc3859098eeab1362362d4dc3f64",
       "type": "example"
     },
     {
       "path": "examples/synthetic/exports/family-report/report.pdf",
-      "version": "3.0.1-local",
-      "sha256": "5b231f147b4b19f38b39a4ef033388689b5a769bfbe16da91b13643e2c36cae8",
+      "version": "3.0.2-pilot",
+      "sha256": "98c9770acc8c1c0bf68f18c01cb3b27f9ad891d7bfd0f81b49d464ff7bd07496",
       "type": "example"
     },
     {
       "path": "examples/synthetic/exports/family-report/manifest.json",
-      "version": "3.0.1-local",
-      "sha256": "eb4add7bd13aae7f986fbc8a9adad4ef4170db12f463dd1d9a6c3b2546392e2f",
+      "version": "3.0.2-pilot",
+      "sha256": "cce9d68f8cdd014f1e30b169841ea7f4a208ff8ac3afc270c86215f31104c6b3",
       "type": "example"
     },
     {
       "path": "examples/synthetic/exports/family-report/metrics.json",
-      "version": "3.0.1-local",
-      "sha256": "8b8a6499b3a94422b9b6c0945a6b04ab71b86e6cc2886186e97efba9b3573dee",
+      "version": "3.0.2-pilot",
+      "sha256": "c82bb67e955b4f78d8ea1cf03c759ff2009364a1fbc018b6ce70c754edc5704c",
       "type": "example"
     },
     {
       "path": "tools/research_metrics.py",
-      "version": "3.0.1-local",
-      "sha256": "7624766405baccbddc5fb75055e9fd8d3d59da1d9f2ab5f79c44c69febef03d5",
+      "version": "3.0.2-pilot",
+      "sha256": "fb19baa1851c4989bd659a52bfa0c621a137c56c0f1b475d34586def100d053a",
       "type": "tool"
     },
     {
       "path": "tools/build_family_pdf.py",
-      "version": "3.0.1-local",
-      "sha256": "c30dff0281071f55c81f9878d202d6df045d3ff68c5013c95ea5d1537aa1a8ad",
+      "version": "3.0.2-pilot",
+      "sha256": "1ab4984735dc77e5cacf330769655317ed5ed3a2ef2ce9677f24d3d91c364a74",
       "type": "tool"
     },
     {
@@ -788,8 +788,8 @@
     },
     {
       "path": "tests/test_reports.py",
-      "version": "3.0.1-local",
-      "sha256": "a6ca86327ef8b7a5a5ff083ec0dae1b8b0ead8b414497c0056a3f79503f58d28",
+      "version": "3.0.2-pilot",
+      "sha256": "8eabdd8593a036bc0e6706a6b8a4643b06680c3612c8307f4304e0cebb41c3bc",
       "type": "test"
     },
     {
@@ -797,6 +797,12 @@
       "version": "3.0.1-local",
       "type": "guide",
       "sha256": "a376ff3d2103555f02fb4005bec212a17e6a281c1e771334b6f3987bf24343d7"
+    },
+    {
+      "path": "guide/feedback.md",
+      "type": "guide",
+      "version": "3.0.2-pilot",
+      "sha256": "430d85a5c8de4cf80c0e7b196f1511db4e9c1b0cce4096298794c82e78a07a98"
     }
   ],
   "empty_directories": [
