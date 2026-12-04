@@ -42,7 +42,7 @@
     {
       "path": "README.md",
       "version": "3.0.1-local",
-      "sha256": "69143541edfa580217ee300bd75e3fd21e4898c33ef263aa37d52e8298460492",
+      "sha256": "092bf1d41070c1eca210ab8ce16327ef5db2bc632a80d58be0da8fe10f7f9d41",
       "type": "guide"
     },
     {
@@ -723,7 +723,7 @@
     {
       "path": "guide/pdf_reports.md",
       "version": "3.0.1-local",
-      "sha256": "720feb9b3fd74b3e4d49eb204c0f311d68d0abd035d93f41a300f9ca88a75e2b",
+      "sha256": "08756ef44ccb179091768b9a0c8e0dd729582e0d6c208030a134c84f5cd40315",
       "type": "guide"
     },
     {
@@ -735,13 +735,13 @@
     {
       "path": "templates/family_report.json",
       "version": "3.0.1-local",
-      "sha256": "6f1a12ca370ecfa8ba09d3ab742923de5d0875622423b834884def4fc1feb764",
+      "sha256": "390697ee5c0b6e88cb27dfe05d1634e399724ddc87026ce4df8f080aa669f5a1",
       "type": "template"
     },
     {
       "path": "examples/synthetic/family_report.json",
       "version": "3.0.1-local",
-      "sha256": "6420cfff67b7011c34e65efc7054705c784f80188e20e23e6a28f268648ea57f",
+      "sha256": "b9e493cbc82c347a3d9bf55ecd83bca3fbb92ad2a58ffc94dfd3604c73eac33c",
       "type": "example"
     },
     {
@@ -753,31 +753,37 @@
     {
       "path": "examples/synthetic/exports/family-report/report.pdf",
       "version": "3.0.1-local",
-      "sha256": "5b231f147b4b19f38b39a4ef033388689b5a769bfbe16da91b13643e2c36cae8",
+      "sha256": "4cdb317ab48d68f2fd4360d090ca25ee10c1b14cdb3ae9c64fcb7b1407eec8f8",
+      "type": "example"
+    },
+    {
+      "path": "examples/synthetic/exports/family-report/tree.pdf",
+      "version": "3.0.1-local",
+      "sha256": "86a57ede276504057af6d69d75b4dc039a3e92b1c1cb593af1aff54c51450503",
       "type": "example"
     },
     {
       "path": "examples/synthetic/exports/family-report/manifest.json",
       "version": "3.0.1-local",
-      "sha256": "eb4add7bd13aae7f986fbc8a9adad4ef4170db12f463dd1d9a6c3b2546392e2f",
+      "sha256": "2fa4bc6b7cd019af3ae1c0784d2f9234a780e79fafacbd0e99878c567954d24c",
       "type": "example"
     },
     {
       "path": "examples/synthetic/exports/family-report/metrics.json",
       "version": "3.0.1-local",
-      "sha256": "8b8a6499b3a94422b9b6c0945a6b04ab71b86e6cc2886186e97efba9b3573dee",
+      "sha256": "c82bb67e955b4f78d8ea1cf03c759ff2009364a1fbc018b6ce70c754edc5704c",
       "type": "example"
     },
     {
       "path": "tools/research_metrics.py",
       "version": "3.0.1-local",
-      "sha256": "7624766405baccbddc5fb75055e9fd8d3d59da1d9f2ab5f79c44c69febef03d5",
+      "sha256": "fb19baa1851c4989bd659a52bfa0c621a137c56c0f1b475d34586def100d053a",
       "type": "tool"
     },
     {
       "path": "tools/build_family_pdf.py",
       "version": "3.0.1-local",
-      "sha256": "c30dff0281071f55c81f9878d202d6df045d3ff68c5013c95ea5d1537aa1a8ad",
+      "sha256": "7541dc6949ab01260a9a0ed656e282c929c12e9ef8e02510787d5f69bba0fc2e",
       "type": "tool"
     },
     {
@@ -789,7 +795,7 @@
     {
       "path": "tests/test_reports.py",
       "version": "3.0.1-local",
-      "sha256": "a6ca86327ef8b7a5a5ff083ec0dae1b8b0ead8b414497c0056a3f79503f58d28",
+      "sha256": "16688942c59bc7a32bdf96c8ce722353d4f32bc0fa50d090ca25a508c5f35d11",
       "type": "test"
     },
     {

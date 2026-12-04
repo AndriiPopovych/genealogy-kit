@@ -1,5 +1,7 @@
 {
+  "format_version": 2,
   "title": "<Тема дослідження>",
+  "subtitle": "",
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
   "root_person_id": "<P-ID>",
@@ -11,7 +13,9 @@
     "next_action": "<Наступна перспективна перевірка або порожньо>",
     "reopen_when": "<Умова повернення до відкладених напрямів або порожньо>"
   },
+  "stories": [],
   "sections": [],
   "documents": [],
+  "source_quotes": {},
   "privacy_review": {"by": "", "date": "", "scope": ""}
 }

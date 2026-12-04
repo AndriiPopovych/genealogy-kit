@@ -14,7 +14,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from research_metrics import ancestry, coverage, load, metrics, union_size
-from build_family_pdf import NATURES, build, local_file, web_url
+from build_family_pdf import KIT_FEEDBACK_URL, KIT_URL, NATURES, build, local_file, tree_panels, web_url
 from validate_registry import ALIASES, FILES, Validator
 from affected_records import affected
 
@@ -128,6 +128,12 @@ class MetricsTests(unittest.TestCase):
         rows.append(row('G', 1, 999, method='downloaded'))
         result = coverage(rows)
         self.assertEqual(result['known_units'], {'visual': {'frame': 5, 'page': 2}, 'ocr': {'frame': 2}})
+        self.assertEqual(result['fully_reviewed_units'], {})
+        self.assertEqual(result['visually_reviewed_document_keys_count'], 1)
+        reviewed = coverage(rows + [row('H', 2, 3, method='full_review'), row('I', 3, 4, method='full_review')])
+        self.assertEqual(reviewed['fully_reviewed_units'], {'frame': 3})
+        self.assertEqual(reviewed['known_units'], result['known_units'])
+        self.assertEqual(reviewed['visually_reviewed_document_keys_count'], 1)
         self.assertEqual({r['id'] for r in result['excluded']}, {'E', 'F', 'G'})
         self.assertEqual(union_size([(1, 10**9), (10, 20)]), 10**9)
 
@@ -141,6 +147,27 @@ class MetricsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web_url(value)
         self.assertEqual(web_url('https://example.org/record?frame=2'), 'https://example.org/record?frame=2')
+
+    def test_tree_panels_preserve_each_edge_in_wide_and_shared_branches(self):
+        pairs = [('P0', f'P{i}') for i in range(1, 13)]
+        pairs += [('P1', 'P13'), ('P12', 'P13'), ('P13', 'P14'), ('P14', 'P15'), ('P15', 'P16')]
+        links = [
+            {'id': f'L{i}', 'roles': {'child': child, 'parent': parent}}
+            for i, (child, parent) in enumerate(pairs)
+        ]
+        panels = list(tree_panels('P0', links))
+        self.assertGreater(len(panels), 1)
+
+        def edges(node, depth=0):
+            self.assertLessEqual(depth, 3)
+            for parent in node.parents:
+                self.assertEqual(parent.link['roles'], {'child': node.person_id, 'parent': parent.person_id})
+                yield parent.link['id']
+                yield from edges(parent, depth + 1)
+
+        groups = [list(edges(panel)) for panel in panels]
+        self.assertTrue(all(len(group) <= 8 for group in groups))
+        self.assertCountEqual([ident for group in groups for ident in group], [link['id'] for link in links])
 
 
 FONT = next((Path(p) for p in [os.environ.get('KIT_TEST_FONT', ''),
@@ -238,10 +265,18 @@ class PDFTests(unittest.TestCase):
         self.assertIn('Северин', text)
         self.assertIn('Суперечності', text)
         self.assertIn('Робочий зв’язок', text)
+        self.assertIn('Історії родини', text)
         self.assertIn('Не включено до підрахунку', text)
+        self.assertIn('Це дослідження виконано за допомогою genealogy-kit', text)
+        self.assertIn('Архівний додаток', reader.pages[0].extract_text())
+        self.assertIn('Що вдалося встановити', reader.pages[1].extract_text())
+        self.assertIn('Автоматичне розпізнавання (OCR)', reader.pages[1].extract_text())
+        self.assertFalse((pdf.parent / 'tree.pdf').exists())
         annotations = [ref.get_object() for page in reader.pages for ref in page.get('/Annots', [])]
         self.assertTrue(any('/Dest' in a for a in annotations))
         self.assertTrue(any(a.get('/A', {}).get('/URI') == 'https://example.org/synthetic?frame=2' for a in annotations))
+        self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_URL for a in annotations))
+        self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_FEEDBACK_URL for a in annotations))
         manifest = json.loads((pdf.parent / 'manifest.json').read_text())
         self.assertEqual(manifest['local_status'], 'draft')
         self.assertEqual(manifest['deployed_status'], 'not_deployed')
@@ -250,6 +285,124 @@ class PDFTests(unittest.TestCase):
         self.assertEqual(before, {str(p.relative_to(self.root)): p.read_bytes() for p in (self.root / 'data').iterdir()})
         with self.assertRaises(ValueError):
             build(self.root, 'family_report.json', 'exports/test-report', FONT)
+
+    def test_cli_exports_one_sheet_tree_and_keeps_all_generations(self):
+        from pypdf import PdfReader
+
+        links = load(self.root)['links']
+        accepted = links[0]
+        for index, (child, parent) in enumerate([('P2', 'P3'), ('P3', 'P4')], 3):
+            links.append(dict(accepted, id=f'L{index}', person_ids=[child, parent],
+                              roles={'child': child, 'parent': parent}, relationship_nature='biological', status='supported'))
+        (self.root / 'data/links.json').write_text(json.dumps(links, ensure_ascii=False))
+        result = subprocess.run([sys.executable, str(ROOT / 'tools/build_family_pdf.py'), str(self.root),
+                                 'family_report.json', 'exports/with-tree', '--font', str(FONT), '--tree'],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out = self.root / 'exports/with-tree'
+        tree = PdfReader(out / 'tree.pdf')
+        self.assertEqual(len(tree.pages), 1)
+        self.assertEqual(len(tree.pages[0].images), 0)
+        text = tree.pages[0].extract_text()
+        for key in ('Покоління 0 · P1', 'Покоління 3 · P4', 'Робочий перехід', 'L1', 'L3', 'L4'):
+            self.assertIn(key, text)
+        self.assertNotIn('L2', text)  # Родинне коло лишається у звіті.
+        report = PdfReader(out / 'report.pdf')
+        pages = {page.indirect_reference.idnum: page for page in report.pages}
+        first_tree = next(page for page in report.pages if 'Схема 1 ·' in page.extract_text())
+        self.assertIn('Далі → схема 2', first_tree.extract_text())
+        destinations = [link.get_object().get('/Dest') for link in first_tree.get('/Annots', [])]
+        self.assertTrue(any(dest and 'Схема 2 ·' in pages[dest[0].idnum].extract_text() for dest in destinations))
+        manifest = json.loads((out / 'manifest.json').read_text())
+        tree_entry = next(e for e in manifest['files'] if e['path'].endswith('/tree.pdf'))
+        self.assertEqual(tree_entry['sha256'], hashlib.sha256((out / 'tree.pdf').read_bytes()).hexdigest())
+
+    def test_detail_same_source_hash_and_caption_with_full_image(self):
+        from pypdf import PdfReader
+
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        figure = plan['documents'][0]['images'][0]
+        detail = 'working/act-a-detail.png'
+        target = self.root / detail
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(self.root / figure['path'], target)
+        figure.update(detail_path=detail, detail_caption='Збільшений рядок з акта A')
+        plan['source_quotes'] = {'C2': 'цитата з навчального акта'}
+        plan_path.write_text(json.dumps(plan, ensure_ascii=False))
+        with self.assertRaisesRegex(ValueError, 'не зареєстровано'):
+            build(self.root, 'family_report.json', 'exports/unregistered-detail', FONT)
+
+        sources_path = self.root / 'data/sources.json'
+        sources = json.loads(sources_path.read_text())
+        source = next(s for s in sources if s['id'] == plan['documents'][0]['source_id'])
+        source_file = next(f for f in source['files'] if f['path'] == figure['path'])
+        source['files'].append(dict(source_file, path=detail))
+        sources_path.write_text(json.dumps(sources, ensure_ascii=False))
+        result = build(self.root, 'family_report.json', 'exports/with-detail', FONT)
+        reader = PdfReader(result)
+        pages = [page for page in reader.pages if figure['detail_caption'] in page.extract_text()]
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(len(list(pages[0].images)), 1)  # Два розміщення одного вбудованого зображення.
+        self.assertEqual(pages[0].get_contents().get_data().count(b' Do'), 2)
+        self.assertIn(figure['locator'], pages[0].extract_text())
+        self.assertTrue(any('«цитата з навчального акта»' in page.extract_text() for page in reader.pages))
+        manifest = json.loads((result.parent / 'manifest.json').read_text())
+        self.assertIn({'path': detail, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}, manifest['input_files'])
+
+    def test_each_figure_has_its_exact_page_link(self):
+        from pypdf import PdfReader
+        sources_path = self.root / 'data/sources.json'
+        sources = json.loads(sources_path.read_text())
+        sources[1]['digital_locator'] = {'viewer_url': 'https://example.org/wrong-frame'}
+        first_image = sources[1]['files'][1]
+        second_path = 'originals/act-a-next.png'
+        shutil.copyfile(self.root / first_image['path'], self.root / second_path)
+        sources[1]['files'].append(dict(first_image, path=second_path))
+        sources_path.write_text(json.dumps(sources, ensure_ascii=False))
+
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        figures = plan['documents'][0]['images']
+        template = figures[0]
+        targets = ['https://example.org/view?frame=11', 'https://example.org/view?frame=12']
+        figures[0] = dict(template, locator='Кадр 11', viewer_url=targets[0])
+        figures.append(dict(template, path=second_path, locator='Кадр 12', viewer_url=targets[1]))
+        plan_path.write_text(json.dumps(plan, ensure_ascii=False))
+        pdf = build(self.root, 'family_report.json', 'exports/two-frames', FONT)
+        located = set()
+        for page in PdfReader(pdf).pages:
+            urls = {ref.get_object().get('/A', {}).get('/URI') for ref in page.get('/Annots', [])}
+            self.assertNotIn('https://example.org/wrong-frame', urls)
+            for i, url in enumerate(targets):
+                if url in urls:
+                    self.assertIn(f'Кадр {11 + i}', page.extract_text())
+                    self.assertTrue(page.images)
+                    located.add(url)
+        self.assertEqual(located, set(targets))
+
+    def test_version_two_requires_complete_entry_review_and_justified_omissions(self):
+        plan_path = self.root / 'family_report.json'
+        original = json.loads(plan_path.read_text())
+        changes = [
+            ('перевірка повноти', {'entry_review': {'complete': False}}),
+            ('перевірка повноти', {'locator': ''}),
+            ('точний URL кадру', {'no_viewer_reason': ''}),
+            ('іншого джерела', {'claim_ids': ['C3']}),
+        ]
+        for message, change in changes:
+            with self.subTest(change=change):
+                plan = copy.deepcopy(original)
+                plan['documents'][0]['images'][0].update(change)
+                plan_path.write_text(json.dumps(plan, ensure_ascii=False))
+                with self.assertRaisesRegex(ValueError, message):
+                    build(self.root, 'family_report.json', 'exports/missing-proof', FONT)
+        plan = copy.deepcopy(original)
+        plan['documents'].pop()
+        plan_path.write_text(json.dumps(plan, ensure_ascii=False))
+        with self.assertRaisesRegex(ValueError, 'причину його відсутності'):
+            build(self.root, 'family_report.json', 'exports/missing-proof', FONT)
+        self.assertFalse((self.root / 'exports/missing-proof').exists())
 
     def test_fail_closed_on_unreviewed_audience_unknown_id_and_image(self):
         plan_path = self.root / 'family_report.json'
