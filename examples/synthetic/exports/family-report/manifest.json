@@ -1,6 +1,6 @@
 {
-  "snapshot_at": "2026-11-11",
-  "topic": "Родина Навчальних\nСинтетичний приклад",
+  "snapshot_at": "2026-11-22",
+  "topic": "Родина Навчальних",
   "audience": "owner",
   "record_refs": [
     {
@@ -102,7 +102,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "6420cfff67b7011c34e65efc7054705c784f80188e20e23e6a28f268648ea57f"
+      "sha256": "b9e493cbc82c347a3d9bf55ecd83bca3fbb92ad2a58ffc94dfd3604c73eac33c"
     },
     {
       "path": "originals/act-a.png",
@@ -116,15 +116,19 @@
   "files": [
     {
       "path": "exports/family-report/metrics.json",
-      "sha256": "8b8a6499b3a94422b9b6c0945a6b04ab71b86e6cc2886186e97efba9b3573dee"
+      "sha256": "c82bb67e955b4f78d8ea1cf03c759ff2009364a1fbc018b6ce70c754edc5704c"
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "5b231f147b4b19f38b39a4ef033388689b5a769bfbe16da91b13643e2c36cae8"
+      "sha256": "4cdb317ab48d68f2fd4360d090ca25ee10c1b14cdb3ae9c64fcb7b1407eec8f8"
+    },
+    {
+      "path": "exports/family-report/tree.pdf",
+      "sha256": "86a57ede276504057af6d69d75b4dc039a3e92b1c1cb593af1aff54c51450503"
     }
   ],
   "privacy_revision": "owner-local",
-  "local_status": "current",
+  "local_status": "verified",
   "deployed_status": "not_deployed",
-  "visual_qa": "Модельний огляд усіх 5 відрендерених сторінок, українського тексту, природи зв’язку та 5 внутрішніх переходів; 2026-11-11. Історичних адрес у синтетичному прикладі немає."
+  "visual_qa": "Візуально перевірено всі сім сторінок звіту та аркуш дерева. Внутрішні переходи звірено."
 }

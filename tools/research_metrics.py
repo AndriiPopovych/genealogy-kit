@@ -81,6 +81,8 @@ def ancestry(people, links, root_id):
 def coverage(searches):
     """Окремі одиниці; текстові прогалини не вгадуються, OCR не є оглядом."""
     groups = defaultdict(list)
+    fully_reviewed = defaultdict(list)
+    visual_documents = set()
     excluded = []
     for row in searches:
         reason = None
@@ -103,17 +105,26 @@ def coverage(searches):
                 reason = 'непідтримувані координати або метод'
                 break
             category = 'ocr' if method == 'ocr' else 'visual'
-            pending.append(((category, unit, row['document_key']), (start, stop)))
+            pending.append(((category, unit, row['document_key']), (start, stop), method))
         if reason:
             excluded.append({'id': row['id'], 'reason': reason})
         else:
-            for key, interval in pending:
+            for key, interval, method in pending:
                 groups[key].append(interval)
+                if key[0] == 'visual':
+                    visual_documents.add(key[2])
+                if method == 'full_review':
+                    fully_reviewed[key].append(interval)
     counts = {'visual': {}, 'ocr': {}}
     for (category, unit, _), intervals in groups.items():
         counts[category][unit] = counts[category].get(unit, 0) + union_size(intervals)
+    fully_reviewed_units = defaultdict(int)
+    for (_, unit, _), intervals in fully_reviewed.items():
+        fully_reviewed_units[unit] += union_size(intervals)
     return {'known_units': counts, 'excluded': excluded,
-            'note': 'Лише однозначне зафіксоване покриття. Одиниці й OCR/зір не додаються між собою; огляд полів не означає повного прочитання.'}
+            'fully_reviewed_units': dict(fully_reviewed_units),
+            'visually_reviewed_document_keys_count': len(visual_documents),
+            'note': 'Лише однозначно зафіксоване покриття. Різні одиниці, візуальний огляд і OCR обліковуються окремо. Огляд окремих полів не означає повного прочитання.'}
 
 
 def metrics(people, links, sources, searches, root_id):
