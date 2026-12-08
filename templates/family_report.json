@@ -1,5 +1,5 @@
 {
-  "format_version": 2,
+  "format_version": 3,
   "title": "<Тема дослідження>",
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
@@ -15,5 +15,13 @@
   "stories": [],
   "sections": [],
   "documents": [],
-  "privacy_review": {"by": "", "date": "", "scope": ""}
+  "privacy_review": {
+    "by": "",
+    "date": "",
+    "scope": ""
+  },
+  "life_events": [],
+  "hypotheses": [],
+  "challenge": null,
+  "summary_refs": {}
 }

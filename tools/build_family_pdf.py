@@ -5,11 +5,9 @@ import hashlib
 import json
 import shutil
 import tempfile
-from collections import defaultdict, deque
-from dataclasses import dataclass, field
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from typing import Optional
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
 
@@ -29,127 +27,6 @@ SOURCE_KINDS = {'family_testimony': 'Родинне свідчення', 'origin
                 'tree_assertion': 'Твердження з дерева', 'catalog': 'Каталог',
                 'historical_copy': 'Історична копія', 'reference_work': 'Довідкова праця'}
 KIT_FEEDBACK_URL = 'https://rodovid.popovych.dev/#vidhuk'
-
-
-@dataclass
-class TreeNode:
-    person_id: str
-    link: Optional[dict] = None
-    parents: list = field(default_factory=list)
-
-
-def tree_panels(root_id, links):
-    """Зберігає кожне ребро один раз і продовжує великі гілки на нових схемах."""
-    outgoing = defaultdict(deque)
-    for link in links:
-        outgoing[link['roles']['child']].append(link)
-    pending = deque([root_id])
-    while pending:
-        root = TreeNode(pending.popleft())
-        if not outgoing[root.person_id] and root.person_id != root_id:
-            continue
-        frontier = deque([(root, 0)])
-        edges_left = 8
-        while frontier:
-            node, depth = frontier.popleft()
-            parents = outgoing[node.person_id]
-            while parents and depth < 3 and edges_left:
-                link = parents.popleft()
-                parent = TreeNode(link['roles']['parent'], link)
-                node.parents.append(parent)
-                frontier.append((parent, depth + 1))
-                edges_left -= 1
-            if parents and node.person_id not in pending:
-                pending.append(node.person_id)
-        yield root
-
-
-def draw_tree(root, people, link_anchors, width):
-    from reportlab.lib import colors
-    from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import Flowable, Paragraph
-
-    leaf_count = 0
-    positions = {}
-
-    def place(node, depth):
-        nonlocal leaf_count
-        if node.parents:
-            rows = [place(parent, depth + 1) for parent in node.parents]
-            row = (rows[0] + rows[-1]) / 2
-        else:
-            row = leaf_count
-            leaf_count += 1
-        positions[id(node)] = (node, depth, row)
-        return row
-
-    place(root, 0)
-    columns = max(2, max(depth for _, depth, _ in positions.values()) + 1)
-    gap, row_height, card_height = 23, 84, 74
-    card_width = (width - gap * (columns - 1)) / columns
-    height = leaf_count * row_height
-    ink, muted = colors.HexColor('#18313c'), colors.HexColor('#51636b')
-    connector = colors.HexColor('#637d79')
-    name = ParagraphStyle('tree_name', fontName='KitBold', fontSize=9, leading=11, textColor=ink)
-    details = ParagraphStyle('tree_detail', fontName='Kit', fontSize=7.5, leading=9, textColor=muted)
-
-    def xy(node):
-        _, depth, row = positions[id(node)]
-        return depth * (card_width + gap), height - row_height * (row + 0.5)
-
-    class FamilyTree(Flowable):
-        def __init__(self):
-            super().__init__()
-            self.width, self.height = width, height
-
-        def draw(self):
-            canvas = self.canv
-            canvas.setStrokeColor(connector)
-            canvas.setLineWidth(0.8)
-            for node, _, _ in positions.values():
-                x, y = xy(node)
-                for parent in node.parents:
-                    px, py = xy(parent)
-                    corner = x + card_width + gap / 2
-                    canvas.lines(((x + card_width, y, corner, y),
-                                  (corner, y, corner, py), (corner, py, px, py)))
-
-            for node, _, _ in positions.values():
-                x, y = xy(node)
-                working = node.link and node.link['status'] == 'accepted_working'
-                canvas.setFillColor(colors.HexColor('#f7ecd6' if working else '#eaf3ef'))
-                canvas.setStrokeColor(colors.HexColor('#8d621d' if working else '#3e7164'))
-                canvas.saveState()
-                if working:
-                    canvas.setDash(3, 2)
-                canvas.roundRect(x, y - card_height / 2, card_width, card_height, 5, fill=1, stroke=1)
-                canvas.restoreState()
-
-                label = escape(people[node.person_id]['display_name'])
-                para = Paragraph(label, name)
-                _, used = para.wrap(card_width - 12, card_height)
-                if used > 22:
-                    # Повне ім’я лишається в розборі зв’язку.
-                    label = people[node.person_id]['display_name']
-                    while used > 22 and len(label) > 1:
-                        label = label[: max(1, len(label) * 4 // 5)].rstrip()
-                        para = Paragraph(escape(label) + '…', name)
-                        _, used = para.wrap(card_width - 12, card_height)
-                top = y + card_height / 2 - 7
-                para.drawOn(canvas, x + 6, top - used)
-                meta = escape(node.person_id)
-                if node.link:
-                    meta += ' / ' + escape(node.link['id']) + '<br/>' + NATURES[node.link.get('relationship_nature', 'unspecified')]
-                    canvas.linkRect('', link_anchors[node.link['id']],
-                                    (x, y - card_height / 2, x + card_width, y + card_height / 2),
-                                    relative=1, thickness=0)
-                if working:
-                    meta += '<br/>Робочий перехід'
-                info = Paragraph(meta, details)
-                _, info_height = info.wrap(card_width - 12, card_height)
-                info.drawOn(canvas, x + 6, top - used - 3 - info_height)
-
-    return FamilyTree()
 
 
 def digest(data):
@@ -182,6 +59,8 @@ def web_url(value):
 
 def build(root, plan_path, output, font, bold_font=None):
     # Залежність необов’язкова для решти комплекту.
+    from family_tree import Tree
+    from family_html import render_html, paragraph_html
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
@@ -204,7 +83,7 @@ def build(root, plan_path, output, font, bold_font=None):
     rows = load(root, hashes=True)
     plan = json.loads(plan_path.read_text(encoding='utf-8-sig'))
     plan_version = plan.get('format_version', 1)
-    if type(plan_version) is not int or plan_version not in {1, 2}:
+    if type(plan_version) is not int or plan_version not in {1, 2, 3}:
         raise ValueError('Невідома версія редакційного плану.')
     for key in ('title', 'snapshot_at', 'audience', 'root_person_id', 'summary', 'decision'):
         if not plan.get(key):
@@ -226,7 +105,10 @@ def build(root, plan_path, output, font, bold_font=None):
         claim_ids.update(link['claim_ids'])
     sections = plan.get('sections', [])
     family_stories = plan.get('stories', [])
-    for section in sections + family_stories:
+    narrative = sections + family_stories + ([plan['challenge']] if plan.get('challenge') else [])
+    if plan.get('summary_refs'):
+        narrative.append(plan['summary_refs'])
+    for section in narrative:
         if not section.get('claim_ids') and not section.get('link_ids'):
             raise ValueError('Змістовний розділ потребує claim_ids або link_ids.')
         claim_ids.update(section.get('claim_ids', []))
@@ -235,10 +117,38 @@ def build(root, plan_path, output, font, bold_font=None):
             refs.add(('L', ident))
             refs.update(('P', item) for item in link['person_ids'])
             claim_ids.update(link['claim_ids'])
+    tree_people = {plan['root_person_id'], *(person for edge in links for person in edge['person_ids'])}
+    marriages = [edge for edge in rows['links'] if edge['kind'] == 'spouses' and
+                 edge['status'] in {'supported', 'accepted_working'} and tree_people.intersection(edge['person_ids'])]
+    questions = plan.get('hypotheses', [])
+    if len({q['link_id'] for q in questions}) != len(questions):
+        raise ValueError('Повтор питання про один зв’язок.')
+    for question in questions:
+        edge = indexes['L'][question['link_id']]
+        if edge['status'] not in {'candidate', 'unresolved', 'accepted_working'} or not edge['claim_ids']:
+            raise ValueError('Питання потребує відкритої версії з джерельними підставами.')
+        if not all(question.get(k, '').strip() for k in ('question', 'for', 'against')):
+            raise ValueError('Поясніть питання, збіги й сумніви простою мовою.')
+    for edge in marriages + [indexes['L'][q['link_id']] for q in questions]:
+        refs.add(('L', edge['id']))
+        refs.update(('P', person) for person in edge['person_ids'])
+        claim_ids.update(edge['claim_ids'])
+    milestones = plan.get('life_events', [])
+    for event in milestones:
+        claim = indexes['C'][event['claim_id']]
+        if event['person_id'] not in tree_people or event['person_id'] not in claim['subject_person_ids']:
+            raise ValueError('Подія має стосуватися зазначеної людини на дереві.')
+        if event['kind'] not in {'birth', 'death', 'marriage'} or not event.get('label', '').strip():
+            raise ValueError('Укажіть вид події та перевірене формулювання дати.')
+        claim_ids.add(claim['id'])
     documents = {item['source_id']: item for item in plan.get('documents', [])}
     if len(documents) != len(plan.get('documents', [])):
         raise ValueError('Повтор source_id у документах плану.')
     for ident, item in documents.items():
+        for cid, url in item.get('claim_urls', {}).items():
+            if indexes['C'][cid]['source_id'] != ident or not web_url(url):
+                raise ValueError('Посилання на запис потребує перевіреної адреси й твердження цього джерела.')
+            claim_ids.add(cid)
         for image in item.get('images', []):
             for claim_id in image.get('claim_ids', []):
                 if indexes['C'][claim_id]['source_id'] != ident:
@@ -259,17 +169,39 @@ def build(root, plan_path, output, font, bold_font=None):
     claim_anchors = {ident: 'claim' + str(n) for n, ident in enumerate(sorted(claim_ids))}
     link_anchors = {ident: 'link' + str(n) for n, (kind, ident) in enumerate(sorted(refs)) if kind == 'L'}
     prepared = {}
+    assets = {}
+    def asset(path):
+        suffix = path.suffix.lower()
+        if suffix not in {'.png', '.jpg', '.jpeg', '.pdf'}:
+            raise ValueError('Локальний оригінал має бути зображенням або PDF.')
+        assets[path] = 'sources/' + input_hashes[path] + suffix
+        return assets[path]
+
+    def original(item, registered):
+        value = item.get('original_path')
+        if not value:
+            return None
+        if value not in registered:
+            raise ValueError('Локальний оригінал не зареєстровано: ' + value)
+        path = local_file(root, value)
+        input_hashes[path] = digest(path.read_bytes())
+        if input_hashes[path] != registered[value]['sha256']:
+            raise ValueError('Хеш оригіналу змінився: ' + value)
+        return asset(path)
+
     for ident in sorted(source_ids):
         source, item = indexes['S'][ident], documents.get(ident, {})
         viewer_url = web_url((source.get('digital_locator') or {}).get('viewer_url'))
         source_url = web_url(source.get('url'))
         images = []
         registered = {entry['path']: entry for entry in source.get('files', [])}
-        if plan_version == 2 and item.get('image_paths'):
+        document_target = web_url(item.get('original_url')) or original(item, registered)
+        if plan_version >= 2 and item.get('image_paths'):
             raise ValueError('Версія 2 потребує структурованих images із перевіркою: ' + ident)
         figures = item.get('images', []) + [{'path': path} for path in item.get('image_paths', [])]
-        if (plan_version == 2 and not figures and source['kind'] != 'family_testimony' and
-                not item.get('unillustrated_reason', '').strip()):
+        has_original = document_target or viewer_url or item.get('claim_urls')
+        if (plan_version >= 2 and not figures and source['kind'] != 'family_testimony' and
+                not (plan_version >= 3 and has_original) and not item.get('unillustrated_reason', '').strip()):
             raise ValueError('Укажіть зображення або причину його відсутності для ' + ident)
         seen = set()
         for figure in figures:
@@ -286,10 +218,14 @@ def build(root, plan_path, output, font, bold_font=None):
             if current_hash != registered[value]['sha256']:
                 raise ValueError('Зображення змінилося після перевірки: ' + value)
             input_hashes[path] = current_hash
+            asset(path)
             exact_url = web_url(figure.get('viewer_url')) or (viewer_url if len(figures) == 1 else None)
+            exact_url = exact_url or original(figure, registered)
+            if plan_version >= 3 and not figure.get('transcription', '').strip():
+                raise ValueError('Для кожного зображеного запису потрібна дослівна транскрипція: ' + value)
             review = figure.get('entry_review') or {}
             locator = figure.get('locator', '')
-            if plan_version == 2:
+            if plan_version >= 2:
                 if (review.get('complete') is not True or not locator.strip() or
                         not all(review.get(key, '').strip() for key in ('by', 'date', 'scope'))):
                     raise ValueError('Для зображення потрібні локатор і перевірка повноти entry_review complete/by/date/scope: ' + value)
@@ -298,7 +234,22 @@ def build(root, plan_path, output, font, bold_font=None):
                 if not exact_url and not figure.get('no_viewer_reason', '').strip():
                     raise ValueError('Потрібен точний URL кадру або причина його відсутності: ' + value)
             images.append((path, figure, exact_url, review))
-        prepared[ident] = (viewer_url, source_url, images, item)
+        prepared[ident] = (viewer_url, source_url, images, item, document_target)
+
+    def targets(claim_id):
+        claim = indexes['C'][claim_id]
+        viewer, general, images, item, document = prepared[claim['source_id']]
+        if claim_id in item.get('claim_urls', {}):
+            return [(item['claim_urls'][claim_id], claim['locator'])]
+        matches = [(url, figure.get('locator') or claim['locator']) for _, figure, url, _ in images
+                   if url and claim_id in figure.get('claim_ids', [])]
+        if matches:
+            return matches
+        url = document or (viewer if not images else None)
+        if url:
+            return [(url, claim['locator'])]
+        return []
+
     pdfmetrics.registerFont(TTFont('Kit', str(font)))
     pdfmetrics.registerFont(TTFont('KitBold', str(bold_font or font)))
     pdfmetrics.registerFontFamily('Kit', normal='Kit', bold='KitBold', italic='Kit', boldItalic='KitBold')
@@ -332,15 +283,64 @@ def build(root, plan_path, output, font, bold_font=None):
     def anchored(value, style, anchor):
         return Paragraph('<a name="' + anchor + '"/>' + escape(value), styles[style])
 
+    def evidence_markup(claim_id):
+        claim = indexes['C'][claim_id]
+        title = indexes['S'][claim['source_id']]['title']
+        citations = [external_link(url, title + ' · ' + str(loc)) for url, loc in targets(claim_id)]
+        if not citations:
+            citations = ['<link href="#' + anchors[claim['source_id']] + '" color="#126b69">' +
+                         escape(title + ' · ' + str(claim['locator'])) + '</link>']
+        if not targets(claim_id) and prepared[claim['source_id']][1]:
+            citations.append(external_link(prepared[claim['source_id']][1], 'Сторінка джерела'))
+        return ' / '.join(citations)
+
     def references(section):
-        labels = [internal_link(ident, claim_anchors) for ident in section.get('claim_ids', [])]
-        labels.extend(internal_link(ident, link_anchors) for ident in section.get('link_ids', []))
-        story.append(Paragraph('Докази: ' + ', '.join(labels), styles['small']))
+        claims = dict.fromkeys(section.get('claim_ids', []))
+        for ident in section.get('link_ids', []):
+            claims.update(dict.fromkeys(indexes['L'][ident]['claim_ids']))
+        for markup in dict.fromkeys(evidence_markup(ident) for ident in claims):
+            story.append(Paragraph(markup, styles['small']))
+
+    events = defaultdict(list)
+    dated_marriages = set()
+    for event in milestones:
+        cid = event['claim_id']
+        label = event['label']
+        if event['kind'] == 'marriage':
+            pairs = [edge for edge in marriages if cid in edge['claim_ids'] and event['person_id'] in edge['person_ids']]
+            if len(pairs) == 1:
+                edge = pairs[0]
+                dated_marriages.add((edge['id'], event['person_id']))
+                label += ' · ' + STATUS[edge['status']] + ' · впевненість ' + LEVELS[edge['relationship_confidence']['level']]
+        urls = targets(cid)
+        for url, loc in urls or [('', indexes['C'][cid]['locator'])]:
+            value = label if url else label + ' · опис джерела, ' + str(loc)
+            events[event['person_id'], event['kind']].append((value, url or 'index.html#' + claim_anchors[cid]))
+    for edge in marriages:
+        for person in tree_people.intersection(edge['person_ids']):
+            if (edge['id'], person) in dated_marriages:
+                continue
+            names = ', '.join(indexes['P'][p]['display_name'] for p in edge['person_ids'] if p != person)
+            events[person, 'marriage'].append((names + ' · ' + STATUS[edge['status']] +
+                                               ' · впевненість ' + LEVELS[edge['relationship_confidence']['level']], ''))
+    tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES)
 
     content_width = A4[0] - 112
-    add(plan['title'], 'title')
-    add('Зріз: ' + plan['snapshot_at'] + '  •  Початкова особа: ' + indexes['P'][plan['root_person_id']]['display_name'], 'small')
+    styles['masthead'] = ParagraphStyle('masthead', fontName='KitBold', fontSize=27, leading=33,
+                                        textColor=colors.white, spaceBefore=8, spaceAfter=10)
+    styles['mastmeta'] = ParagraphStyle('mastmeta', fontName='Kit', fontSize=10, leading=15,
+                                        textColor=colors.HexColor('#e2efe7'))
+    masthead = Table([[[para('РОДИННЕ ДОСЛІДЖЕННЯ', 'mastmeta'), para(plan['title'], 'masthead'),
+                        para(plan['snapshot_at'] + '   ·   ' + indexes['P'][plan['root_person_id']]['display_name'], 'mastmeta')]]],
+                     colWidths=[content_width], spaceAfter=18)
+    masthead.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#214e42')),
+                                  ('LEFTPADDING',(0,0),(-1,-1),20), ('RIGHTPADDING',(0,0),(-1,-1),20),
+                                  ('TOPPADDING',(0,0),(-1,-1),18), ('BOTTOMPADDING',(0,0),(-1,-1),18)]))
+    masthead.family_heading = True
+    story.append(masthead)
     add(plan['summary'], 'lead')
+    if plan.get('summary_refs'):
+        references(plan['summary_refs'])
     if plan.get('changes'):
         add('Що змінилося', 'h2')
         add(plan['changes'])
@@ -348,12 +348,12 @@ def build(root, plan_path, output, font, bold_font=None):
     tree_stats = stats['ancestry']
     coverage = stats['coverage']
     tiles = [
-        (stats['ancestors_including_working'], 'Предків у біологічних та усиновлювальних лініях із робочими переходами'),
-        (stats['ancestors_supported_only'], 'Предків лише з добре обґрунтованими переходами'),
-        (1 + tree_stats['depth_including_working'], 'Поколінь разом із початковою особою та робочими переходами'),
-        (stats['people_cards'], 'Карток осіб, включно з кандидатами'),
-        (coverage['visually_reviewed_document_keys_count'], 'Матеріалів з однозначно зафіксованим візуальним оглядом'),
-        (stats['source_records'], 'Записів у реєстрі джерел'),
+        (stats['ancestors_including_working'], 'Предків у встановлених і робочих лініях'),
+        (stats['ancestors_supported_only'], 'Із них мають добре обґрунтований шлях до родини'),
+        (1 + tree_stats['depth_including_working'], 'Поколінь, включно з початковою особою'),
+        (coverage['known_units']['visual'].get('frame', '—'), 'Кадрів із зафіксованим оглядом'),
+        (coverage['fully_reviewed_units'].get('frame', '—'), 'Кадрів прочитано повністю'),
+        (stats['source_records'], 'Джерел у дослідженні'),
     ]
     cards = [[
         [para(value, 'tile_value'), para(label, 'small')] for value, label in tiles[start:start + 3]
@@ -379,20 +379,20 @@ def build(root, plan_path, output, font, bold_font=None):
                          ('Повністю звірено візуально', coverage['fully_reviewed_units'])]:
         values = ', '.join(units.get(key, key) + ' ' + str(value) for key, value in sorted(known.items()))
         add(label + ': ' + (values or 'обсяг не встановлено') + '.', 'small')
+    for key, label in [('reviewed_archive_cases', 'Архівних справ із зафіксованим оглядом'),
+                       ('downloaded_archive_cases', 'Архівних справ із підтвердженим повним завантаженням')]:
+        value = stats[key]
+        add(label + ' · ' + (str(value) if value is not None else 'обсяг не встановлено'), 'small')
     add(coverage['note'], 'small')
     if coverage['excluded']:
         add('Не включено до підрахунку покриття: ' + str(len(coverage['excluded'])) +
             ' записів пошуку. Причини наведено в розділі про межі дослідження.', 'small')
 
     story.append(PageBreak())
-    for number, panel in enumerate(tree_panels(plan['root_person_id'], links)):
-        if number:
-            story.append(PageBreak())
-            add('Продовження схеми: ' + indexes['P'][panel.person_id]['display_name'], 'h1')
-        else:
-            add('Родинне дерево', 'h1')
-        add('Молодші особи ліворуч, старші праворуч. Пунктирна рамка позначає робочий перехід. Природу зв’язку підписано під іменем. Картки старших осіб відкривають розбір зв’язку. Повтор P-ID означає ту саму особу.', 'small')
-        story.append(draw_tree(panel, indexes['P'], link_anchors, content_width))
+    add('Родинне дерево', 'h1')
+    add('Почніть зліва й простежте лінії до старших поколінь. Пунктир веде до людини, чий зв’язок із родиною ще перевіряємо. Окремий PDF дозволяє збільшити кожну картку.', 'body')
+    overview = tree.overview(content_width, 480)
+    story.append(overview)
     if not links:
         add('Прийнятих переходів від початкової особи ще немає.', 'small')
     if family_stories:
@@ -401,25 +401,48 @@ def build(root, plan_path, output, font, bold_font=None):
             add(section['title'], 'h2')
             add(section['text'])
             references(section)
+    if plan.get('challenge'):
+        add('Що ускладнило пошук', 'h2')
+        add(plan['challenge']['text'])
+        references(plan['challenge'])
+
+    def figure_block(ident, path, figure, exact_url, review):
+        pic = Image(str(path))
+        factor = min(content_width / pic.imageWidth, 340 / pic.imageHeight, 1)
+        pic.drawWidth, pic.drawHeight = pic.imageWidth * factor, pic.imageHeight * factor
+        loc = str(figure.get('locator') or indexes['S'][ident]['locator'])
+        block = [para(loc, 'caption'), pic, Spacer(1, 6)]
+        block.append(para('Транскрипція', 'caption'))
+        block.append(para(figure.get('transcription') or 'Для цього попереднього видання транскрипцію не внесено.', 'small'))
+        if exact_url:
+            block.append(Paragraph(external_link(exact_url, 'Відкрити оригінал · ' + loc), styles['small']))
+        else:
+            block.append(para(figure.get('no_viewer_reason') or 'Точну адресу кадру не зафіксовано.', 'small'))
+        if not review.get('complete'):
+            block.append(para('Повноту рядка ще потрібно засвідчити.', 'small'))
+        story.append(KeepTogether(block))
+
+    placed = set()
     for section in sections:
+        section_start = len(story)
         add(section['title'], 'h1')
         add(section['text'])
         references(section)
-
-    add('Поточна межа й наступна дія', 'h1')
-    add(DECISIONS[decision['status']], 'h2')
-    add(decision['reason'])
-    if decision.get('next_action'):
-        add('Далі: ' + decision['next_action'])
-    if decision.get('reopen_when'):
-        add('Умова повернення: ' + decision['reopen_when'])
+        for ident, (_, _, images, _, _) in prepared.items():
+            for path, figure, exact_url, review in images:
+                if (ident, path) not in placed and set(figure.get('claim_ids', [])).intersection(section.get('claim_ids', [])):
+                    figure_block(ident, path, figure, exact_url, review)
+                    placed.add((ident, path))
+                    if section_start is not None:
+                        illustration = story.pop()
+                        story[section_start:] = [KeepTogether(story[section_start:] + illustration._content)]
+                        section_start = None
     if coverage['excluded']:
-        add('Межі підрахунку покриття', 'h2')
+        add('Які огляди враховано лише частково', 'h2')
         for item in coverage['excluded']:
             add(item['id'] + ' — ' + item['reason'], 'small')
 
     if link_anchors or claim_anchors:
-        story.append(PageBreak())
         add('Твердження й докази', 'h1')
     if link_anchors:
         add('Рішення щодо зв’язків', 'h2')
@@ -457,15 +480,15 @@ def build(root, plan_path, output, font, bold_font=None):
         story.append(anchored(ident + '  ' + claim['normalized_statement'], 'h2', claim_anchors[ident]))
         story.append(Paragraph('Джерело: ' + internal_link(claim['source_id'], anchors) +
                                ' · ' + escape(str(claim['locator'])), styles['small']))
+        story.append(Paragraph(evidence_markup(ident), styles['small']))
         add('Прочитання — ' + assessment(claim['reading_confidence']), 'small')
         if claim.get('derivation'):
             add('Виведення: ' + claim['derivation'], 'small')
     if source_ids:
-        story.append(PageBreak())
-        add('Документи й зображення', 'h1')
+        add('Покажчик джерел', 'h1')
     for ident in sorted(source_ids):
         source = indexes['S'][ident]
-        viewer_url, source_url, images, item = prepared[ident]
+        viewer_url, source_url, images, item, document_target = prepared[ident]
         intro = [anchored(ident + '  ' + source['title'], 'h2', anchors[ident]),
                  para(SOURCE_KINDS.get(source['kind'], source['kind']) + ' · ' + str(source['locator']), 'small')]
         if source_url:
@@ -475,34 +498,22 @@ def build(root, plan_path, output, font, bold_font=None):
         if item.get('access_note'):
             intro.append(para(item['access_note'], 'small'))
         if item.get('unillustrated_reason'):
-            intro.append(para('Зображення відсутнє: ' + item['unillustrated_reason'], 'small'))
-        if not images:
-            story.append(KeepTogether(intro))
-        for index, (path, figure, exact_url, review) in enumerate(images, 1):
-            pic = Image(str(path))
-            factor = min(content_width / pic.imageWidth, 450 / pic.imageHeight, 1)
-            pic.drawWidth, pic.drawHeight = pic.imageWidth * factor, pic.imageHeight * factor
-            loc = figure.get('locator') or source['locator']
-            label = ident + ' · зображення ' + str(index) + ' · ' + str(loc)
-            block = (intro if index == 1 else []) + [para(label, 'caption'), pic, Spacer(1, 6)]
-            if exact_url:
-                block.append(Paragraph(external_link(exact_url, 'Відкрити цей кадр в оригінальному переглядачі'), styles['small']))
-            else:
-                reason = figure.get('no_viewer_reason') or 'точну адресу кадру не зафіксовано.'
-                block.append(para('Точна адреса кадру відсутня: ' + reason, 'small'))
-            if review.get('complete') is True:
-                block.append(para('Перевірка кадру: ' + review['scope'] + ' · ' + review['by'] + ', ' + review['date'], 'small'))
-            else:
-                block.append(para('Повноту рядка для цього зображення ще потрібно засвідчити.', 'small'))
-            if figure.get('claim_ids'):
-                markup = ', '.join(internal_link(ident, claim_anchors) for ident in figure['claim_ids'])
-                block.append(Paragraph('Твердження: ' + markup, styles['small']))
-            block.append(Spacer(1, 8))
-            story.append(KeepTogether(block))
-    story.append(KeepTogether([
-        para('Дослідження підготовлено за допомогою genealogy-kit.', 'h2'),
-        Paragraph(external_link(KIT_FEEDBACK_URL, 'Поділитися досвідом дослідження'), styles['small']),
-    ]))
+            intro.append(para(item['unillustrated_reason'], 'small'))
+        if document_target:
+            intro.append(Paragraph(external_link(document_target, 'Відкрити оригінальний документ'), styles['small']))
+        story.append(KeepTogether(intro))
+        for path, figure, exact_url, review in images:
+            if (ident, path) not in placed:
+                figure_block(ident, path, figure, exact_url, review)
+    add('Наступні кроки', 'h1')
+    add(DECISIONS[decision['status']], 'h2')
+    add(decision['reason'])
+    if decision.get('next_action'):
+        add('Далі: ' + decision['next_action'])
+    if decision.get('reopen_when'):
+        add('Умова повернення: ' + decision['reopen_when'])
+    credit = 'Дослідження підготовлено за допомогою genealogy-kit.'
+    colophon = Paragraph(external_link(KIT_FEEDBACK_URL, credit), styles['small'])
     output.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix='.pdf-', dir=output.parent))
     try:
@@ -510,10 +521,27 @@ def build(root, plan_path, output, font, bold_font=None):
         doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=50, rightMargin=50,
                                 topMargin=43, bottomMargin=43, title=plan['title'], author='genealogy-kit')
         def footer(canvas, document):
+            canvas.setStrokeColor(colors.HexColor('#cad6ce'))
+            canvas.line(50, 37, A4[0]-50, 37)
             canvas.setFont('Kit', 8)
             canvas.setFillColor(muted)
             canvas.drawString(50, 25, 'Зріз ' + plan['snapshot_at'])
+            canvas.drawCentredString(A4[0]/2, 25, credit)
+            credit_width = pdfmetrics.stringWidth(credit, 'Kit', 8)
+            canvas.linkURL(KIT_FEEDBACK_URL, ((A4[0]-credit_width)/2, 22, (A4[0]+credit_width)/2, 34))
             canvas.drawRightString(A4[0] - 50, 25, str(document.page))
+        for path, relative in assets.items():
+            dest = staging / relative
+            dest.parent.mkdir(exist_ok=True)
+            shutil.copyfile(path, dest)
+        hypotheses = []
+        for question in questions:
+            edge = indexes['L'][question['link_id']]
+            evidence = ''.join('<p>' + paragraph_html(escape(indexes['C'][cid]['normalized_statement']) +
+                               ' · ' + evidence_markup(cid)) + '</p>' for cid in edge['claim_ids'])
+            hypotheses.append((edge, question['question'], question['for'] + ' ' + question['against'], evidence))
+        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses)
+        tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'])
         doc.build(story, onFirstPage=footer, onLaterPages=footer)
         (staging / 'metrics.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if any(digest(path.read_bytes()) != before for path, before in input_hashes.items()):
@@ -521,7 +549,7 @@ def build(root, plan_path, output, font, bold_font=None):
         manifest = {'snapshot_at': plan['snapshot_at'], 'topic': plan['title'], 'audience': plan['audience'],
                     'record_refs': [{'type': kind, 'id': ident, 'sha256': digest(json.dumps(indexes[kind][ident], ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode())} for kind, ident in sorted(refs)],
                     'input_files': [{'path': str(path.relative_to(root)), 'sha256': value} for path, value in sorted(input_hashes.items())],
-                    'files': [{'path': str((output / path.name).relative_to(root)), 'sha256': digest(path.read_bytes())} for path in sorted(staging.iterdir())],
+                    'files': [{'path': str((output / path.relative_to(staging)).relative_to(root)), 'sha256': digest(path.read_bytes())} for path in sorted(staging.rglob('*')) if path.is_file()],
                     'privacy_revision': plan.get('privacy_review', {}).get('scope', 'owner-local'),
                     'local_status': 'draft', 'deployed_status': 'not_deployed',
                     'visual_qa': 'pending: перевірити всі сторінки й посилання перед передаванням'}

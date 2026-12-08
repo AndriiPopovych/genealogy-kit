@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:#f7f5ee;color:#243a32;font:17px/1.6 Georgia,serif}main,nav{max-width:54rem;margin:auto;padding:1.6rem clamp(1rem,5vw,4rem)}nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;border-bottom:1px solid #b9c9bd;font:600 15px/1.6 system-ui;color:#25634e}
+header{background:#214e42;color:white;padding:clamp(1.2rem,4vw,2.4rem);margin:1rem 0 1.6rem}header h1{margin:.2em 0}.mastmeta{font:14px/1.4 system-ui;color:#e2efe7}h1,h2,h3,legend{line-height:1.18;text-wrap:balance}h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:.65em 0 .25em}h2{margin:1.75em 0 .55em;font-size:1.9rem;color:#155743}h3,legend{font-size:1.22rem;margin:1.2em 0 .4em}p{margin:.6em 0}.lead{font-size:1.22rem}.small,.caption,small{font:14px/1.5 system-ui;color:#455b50}.caption{font-weight:650}a{color:#166452;text-underline-offset:.17em;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.35rem;margin:1rem 0}.metrics>div{background:#e7efe8;padding:1rem}.tile_value{font:700 2rem/1 system-ui;margin:0}.map{overflow:auto;background:white;border:1px solid #d7dfd4;padding:.8rem}.map svg{display:block;width:100%;height:auto}.map.zoom svg{width:var(--map-width);min-width:100%}img{max-width:100%;height:auto;display:block;border:1px solid #cdd6ca}.group:has(img){margin:1.25rem 0}.group{overflow-wrap:anywhere}fieldset,section{margin:1.5rem 0}fieldset{border:1px solid #a8b8a9;border-radius:.4rem;padding:1rem}legend{padding:0 .4rem;font-weight:bold}label{display:block;margin:.8rem 0;font:600 15px/1.5 system-ui}textarea,select,button{font:inherit}textarea,select{display:block;width:100%;max-width:100%;margin-top:.3rem;padding:.55rem;border:1px solid #899e90;border-radius:.25rem;background:white;color:#243a32}button{padding:.45rem .85rem;background:#235f4e;color:white;border:0;border-radius:.3rem;cursor:pointer;margin:.45rem 0}button:disabled{opacity:.55}a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a66509;outline-offset:2px}
+@media print{nav,button,#choices{display:none}.map.zoom svg{width:100%}body{background:white}h2,h3{break-after:avoid}}
+</style></head><body><nav aria-label="Матеріали дослідження"><a href="report.pdf">Звіт у PDF</a><a href="tree.pdf">Велике дерево у PDF</a>$choices_nav</nav><main data-snapshot="$snapshot">$body$form</main>
+<script>
+const scale = document.querySelector('#scale');
+scale.addEventListener('click', () => {
+  const map = document.querySelector('.map');
+  const zoom = map.classList.toggle('zoom');
+  map.style.setProperty('--map-width', Math.max(map.clientWidth * 1.8, map.querySelector('svg').viewBox.baseVal.width * 1.4) + 'px');
+  scale.setAttribute('aria-pressed', String(zoom));
+  scale.textContent = zoom ? 'Показати все дерево' : 'Збільшити дерево';
+});
+const choices = document.querySelector('#choices');
+if (choices) {
+  const output = choices.querySelector('#handoff');
+  const copy = choices.querySelector('#copy');
+  const feedback = choices.querySelector('#feedback');
+  function update() {
+    const answers = [];
+    for (const card of choices.querySelectorAll('fieldset')) {
+      const choice = card.querySelector('select').value;
+      if (!choice) continue;
+      const note = card.querySelector('textarea').value.trim();
+      answers.push(card.dataset.link + ' · ' + card.querySelector('legend').textContent + '\n' + choice + (note ? '\nМоє пояснення: ' + note : ''));
+    }
+    output.value = answers.length ? [document.title + ' · ' + document.querySelector('main').dataset.snapshot, ...answers, 'Прошу звірити ці версії з джерелами й пояснити подальший крок.'].join('\n\n') : '';
+    copy.disabled = !answers.length;
+    feedback.textContent = '';
+  }
+  choices.addEventListener('input', update);
+  choices.addEventListener('change', update);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      feedback.textContent = 'Відповіді скопійовано.';
+    } catch {
+      output.focus(); output.select();
+      feedback.textContent = 'Текст виділено. Скопіюйте його через меню браузера або Ctrl+C / ⌘C.';
+    }
+  });
+  update();
+}
+</script></body></html>
