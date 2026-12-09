@@ -12,7 +12,7 @@
     {
       "path": "AGENTS.md",
       "version": "3.0.2-pilot",
-      "sha256": "e6bebea061d2650eb91e007d625e302fbc1072759ce3c881a93b844d6ef37008",
+      "sha256": "7104a9ab46c23ac0322b3d3382baf5e4d45851b535fe73ae5b2834b53638c656",
       "type": "guide"
     },
     {
@@ -36,25 +36,25 @@
     {
       "path": "PARALLEL_PROMPT.md",
       "version": "3.0.2-pilot",
-      "sha256": "a35425118f6bb9e724c79a3d16f34f0c9cc5ed1a4674febd1d3952e47aba9524",
+      "sha256": "91dcd0ebb2244244576aaf4efe661b7c84a6c51e20f3ed9cde9e4df9ef7ebe3d",
       "type": "template"
     },
     {
       "path": "README.md",
       "version": "3.0.2-pilot",
-      "sha256": "e569594a591f216a8d6924af86d37c11e68a19d9eced8e313fb51dc430f2ce82",
+      "sha256": "b12f624c7c433583dc1c86a31f06b4ebc0d545276152f4d6370d633cdee9fcff",
       "type": "guide"
     },
     {
       "path": "RESUME_PROMPT.md",
       "version": "3.0.2-pilot",
-      "sha256": "bcf3316d29acd818eb909ce2a64261f29884ff0e72613f31cba1612eb8935348",
+      "sha256": "fda55368f7c3bf478206a5c8c0e9ea3d929a444ce876851c913e6faf603359b3",
       "type": "template"
     },
     {
       "path": "START_PROMPT.md",
       "version": "3.0.2-pilot",
-      "sha256": "69682f1dd8f8f350a245b92682ba816cc0f46847324623dfc7306a73f1163283",
+      "sha256": "8c90b9174ab04e0d24a453cdbd28415a6a5535ff0e8b03f8731024329ecbe6a6",
       "type": "template"
     },
     {
@@ -360,14 +360,14 @@
     {
       "path": "templates/starter/INTAKE.md",
       "version": "3.0.2-pilot",
-      "sha256": "385a2854aae75c00400aaa3f3ba9e4042ff9dcdb8b8cb581c12439009c6844c8",
+      "sha256": "eff891bdef8b78c5589a27a993b9f8e686c1eab6bad42211711d2337d5f62fc3",
       "type": "template"
     },
     {
       "path": "templates/starter/INTAKE.md",
       "destination": "INTAKE.md",
       "version": "3.0.2-pilot",
-      "sha256": "385a2854aae75c00400aaa3f3ba9e4042ff9dcdb8b8cb581c12439009c6844c8",
+      "sha256": "eff891bdef8b78c5589a27a993b9f8e686c1eab6bad42211711d2337d5f62fc3",
       "type": "template"
     },
     {
@@ -681,13 +681,13 @@
     {
       "path": "guide/first_start.md",
       "version": "3.0.2-pilot",
-      "sha256": "3f6741e6cc52a60041e18a49c60c9313447efe12e0f988c2b59d5f3769346e19",
+      "sha256": "2fd8e6a7e16004ce4871612e760e2306a104f039e251c0003323d3f89fb51030",
       "type": "guide"
     },
     {
       "path": "guide/research_updates.md",
-      "version": "3.0.1-local",
-      "sha256": "ca65d71b209ddf8ed03d5a02a2e3b0cd5a3d5193afeb620421c0bf739bb0b86d",
+      "version": "3.0.2-pilot",
+      "sha256": "164ff28f249849df8418ada1401527936bd9ffc3dd2a78c32e0aa7ee1b8518ee",
       "type": "guide"
     },
     {
@@ -717,7 +717,7 @@
     {
       "path": "guide/research_control.md",
       "version": "3.0.2-pilot",
-      "sha256": "369888c4ca8ad41c666ab9404934eb80c8af13cc64d4a5b9e50456eb89327df6",
+      "sha256": "ebbe4bc5a4b6fa8756331383fdd020cf47e29287e53fa5c67c51f78663cfe510",
       "type": "guide"
     },
     {
@@ -747,7 +747,7 @@
     {
       "path": "examples/synthetic/research-control-scenarios.md",
       "version": "3.0.2-pilot",
-      "sha256": "acad780a8c45c39381d7d78d6e1508afb761fc3859098eeab1362362d4dc3f64",
+      "sha256": "e2746dcf0a375d9436ed6034dfaa2a56e318c9b16c1fd915f8acd574e0bd475a",
       "type": "example"
     },
     {
