@@ -137,6 +137,20 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual({r['id'] for r in result['excluded']}, {'E', 'F', 'G'})
         self.assertEqual(union_size([(1, 10**9), (10, 20)]), 10**9)
 
+    def test_reviewed_and_downloaded_cases_deduplicate_archive_signatures(self):
+        rows = self.rows
+        key = dict(archive='Навчальний архів', fond='1', inventory='2', file='3')
+        for index in [1, 2]:
+            src = rows['sources'][index]
+            src['archive_locator'] = key.copy()
+            src['files'][0]['role'] = 'downloaded_complete_case'
+        result = metrics(*(rows[k] for k in ('people', 'links', 'sources', 'searches')), 'P1')
+        self.assertEqual(result['downloaded_archive_cases'], 1)
+        self.assertEqual(result['reviewed_archive_cases'], 1)
+        rows['searches'][0]['access_status'] = 'catalog_only'
+        result = metrics(*(rows[k] for k in ('people', 'links', 'sources', 'searches')), 'P1')
+        self.assertIsNone(result['reviewed_archive_cases'])
+
     def test_unknown_empty_and_invalid_coverage_not_silently_zero(self):
         self.assertEqual(coverage([])['known_units']['visual'], {})
         bad = {'id': 'bad', 'document_key': 'A', 'gaps': [], 'coverage_parts': [{'from': True, 'to': 2, 'unit': 'frame', 'method': 'field_review'}]}
@@ -169,7 +183,6 @@ class MetricsTests(unittest.TestCase):
         self.assertTrue(all(len(group) <= 8 for group in groups))
         self.assertCountEqual([ident for group in groups for ident in group], [link['id'] for link in links])
 
-
 FONT = next((Path(p) for p in [os.environ.get('KIT_TEST_FONT', ''),
              '/System/Library/Fonts/Supplemental/Arial.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']
              if p and Path(p).is_file()), None)
@@ -185,6 +198,39 @@ class PDFTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_complete_tree_with_shared_ancestor_and_source_links(self):
+        from pypdf import PdfReader
+        links = load(self.root)['links']
+        people = load(self.root)['people']
+        pairs = [('P1', 'P2'), ('P1', 'P3'), ('P2', 'P4'), ('P3', 'P4'), ('P4', 'P5')]
+        for n in range(6, 20):
+            pid = 'P' + str(n)
+            people.append(dict(id=pid, display_name='Навчальна особа ' + str(n), living_status='unknown'))
+            pairs.append(('P1', pid))
+        edges = [dict(links[0], id='L1' if i == 0 else 'L' + str(i+2), person_ids=[child, parent],
+                      roles={'child':child, 'parent':parent}) for i, (child, parent) in enumerate(pairs)]
+        (self.root / 'data/people.json').write_text(json.dumps(people))
+        (self.root / 'data/links.json').write_text(json.dumps(edges + [links[1]]))
+        pdf = build(self.root, 'family_report.json', 'exports/wide', FONT)
+        poster = PdfReader(pdf.parent / 'tree.pdf')
+        self.assertEqual(len(poster.pages), 1)
+        text = poster.pages[0].extract_text()
+        self.assertEqual(text.count('впевненість середня'), len(pairs))
+        self.assertEqual(text.count('Смерть · дата невідома'), len(people))
+        self.assertIn('близько 1903', text)
+        urls = {ref.get_object()['/A']['/URI'] for ref in poster.pages[0]['/Annots']}
+        self.assertEqual({(pdf.parent / url).read_bytes() for url in urls}, {(self.root / 'originals/act-b.png').read_bytes()})
+        html = (pdf.parent / 'index.html').read_text()
+        self.assertIn('data-link="L1"', html)
+        self.assertIn('Не приймаю цю версію', html)
+        self.assertEqual(html.count('<svg '), 1)
+        self.assertEqual(html.count('<polyline '), len(pairs))
+        self.assertIn('Северин є свідком запису', html)
+        self.assertIn('Навчальна особа 19', html)
+        overview = [page.extract_text() for page in PdfReader(pdf).pages if 'Почніть зліва' in page.extract_text()]
+        self.assertEqual(len(overview), 1)
+        self.assertIn('Навчальна особа 19', overview[0])
 
     def test_all_relationship_natures_visible_with_older_line(self):
         from pypdf import PdfReader
@@ -267,15 +313,12 @@ class PDFTests(unittest.TestCase):
         self.assertIn('Робочий зв’язок', text)
         self.assertIn('Історії родини', text)
         self.assertIn('Не включено до підрахунку', text)
-        self.assertIn('Це дослідження виконано за допомогою genealogy-kit', text)
-        self.assertIn('Архівний додаток', reader.pages[0].extract_text())
-        self.assertIn('Що вдалося встановити', reader.pages[1].extract_text())
-        self.assertIn('Автоматичне розпізнавання (OCR)', reader.pages[1].extract_text())
-        self.assertFalse((pdf.parent / 'tree.pdf').exists())
+        self.assertIn('Дослідження підготовлено за допомогою genealogy-kit.', text)
         annotations = [ref.get_object() for page in reader.pages for ref in page.get('/Annots', [])]
         self.assertTrue(any('/Dest' in a for a in annotations))
         self.assertTrue(any(a.get('/A', {}).get('/URI') == 'https://example.org/synthetic?frame=2' for a in annotations))
         self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_URL for a in annotations))
+        self.assertIn('Автоматичне розпізнавання (OCR)', text)
         self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_FEEDBACK_URL for a in annotations))
         manifest = json.loads((pdf.parent / 'manifest.json').read_text())
         self.assertEqual(manifest['local_status'], 'draft')
@@ -304,7 +347,7 @@ class PDFTests(unittest.TestCase):
         self.assertEqual(len(tree.pages), 1)
         self.assertEqual(len(tree.pages[0].images), 0)
         text = tree.pages[0].extract_text()
-        for key in ('Покоління 0 · P1', 'Покоління 3 · P4', 'Робочий перехід', 'L1', 'L3', 'L4'):
+        for key in ('Покоління 0 · P1', 'Покоління 3 · P4', 'Робочий зв’язок', 'L1', 'L3', 'L4'):
             self.assertIn(key, text)
         self.assertNotIn('L2', text)  # Родинне коло лишається у звіті.
         report = PdfReader(out / 'report.pdf')
@@ -375,9 +418,7 @@ class PDFTests(unittest.TestCase):
             urls = {ref.get_object().get('/A', {}).get('/URI') for ref in page.get('/Annots', [])}
             self.assertNotIn('https://example.org/wrong-frame', urls)
             for i, url in enumerate(targets):
-                if url in urls:
-                    self.assertIn(f'Кадр {11 + i}', page.extract_text())
-                    self.assertTrue(page.images)
+                if url in urls and page.images and f'Кадр {11 + i}' in page.extract_text():
                     located.add(url)
         self.assertEqual(located, set(targets))
 
@@ -387,7 +428,8 @@ class PDFTests(unittest.TestCase):
         changes = [
             ('перевірка повноти', {'entry_review': {'complete': False}}),
             ('перевірка повноти', {'locator': ''}),
-            ('точний URL кадру', {'no_viewer_reason': ''}),
+            ('точний URL кадру', {'no_viewer_reason': '', 'original_path': ''}),
+            ('транскрипція', {'transcription': ' '}),
             ('іншого джерела', {'claim_ids': ['C3']}),
         ]
         for message, change in changes:

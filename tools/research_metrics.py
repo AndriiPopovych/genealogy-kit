@@ -129,7 +129,28 @@ def coverage(searches):
 
 def metrics(people, links, sources, searches, root_id):
     tree = ancestry(people, links, root_id)
-    return {'people_cards': sum(not p.get('merged_into') for p in people),
+    cases, downloaded, reviewed = {}, set(), set()
+    for source in sources:
+        archive = source.get('archive_locator') or {}
+        key = tuple(archive.get(k) for k in ('archive', 'fond', 'inventory', 'file'))
+        if not all(key):
+            continue
+        cases[source['id']] = key
+        if any(f.get('role') == 'downloaded_complete_case' for f in source.get('files', [])):
+            downloaded.add(key)
+        if source.get('review_status') in {'reviewed', 'partial_review'} and source.get('reviewed_scope'):
+            reviewed.add(key)
+    for search in searches:
+        if search.get('access_status') in {'access_blocked', 'not_checked', 'catalog_only'}:
+            continue
+        if any(p.get('method', search.get('method')) in VISUAL_METHODS for p in search.get('coverage_parts', [])):
+            # Для кількох справ один діапазон не визначає, яку з них бачили.
+            keys = {cases.get(sid) for sid in search.get('source_ids', [])}
+            if len(keys) == 1 and None not in keys:
+                reviewed.update(keys)
+    return {'reviewed_archive_cases': len(reviewed) or None,
+            'downloaded_archive_cases': len(downloaded) or None,
+            'people_cards': sum(not p.get('merged_into') for p in people),
             'source_records': len(sources), 'search_entries': len(searches),
             'ancestors_including_working': len(tree['ancestor_ids']),
             'ancestors_supported_only': len(tree['supported_ancestor_ids']),

@@ -1,7 +1,6 @@
 {
-  "format_version": 2,
+  "format_version": 3,
   "title": "<Тема дослідження>",
-  "subtitle": "",
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
   "root_person_id": "<P-ID>",
@@ -16,6 +15,15 @@
   "stories": [],
   "sections": [],
   "documents": [],
-  "source_quotes": {},
-  "privacy_review": {"by": "", "date": "", "scope": ""}
+  "privacy_review": {
+    "by": "",
+    "date": "",
+    "scope": ""
+  },
+  "life_events": [],
+  "hypotheses": [],
+  "challenge": null,
+  "summary_refs": {},
+  "subtitle": "",
+  "source_quotes": {}
 }

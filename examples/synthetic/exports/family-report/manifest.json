@@ -102,7 +102,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "b9e493cbc82c347a3d9bf55ecd83bca3fbb92ad2a58ffc94dfd3604c73eac33c"
+      "sha256": "822d5738359f8abdd0a4e34451644cb5ed127f372f899ad163b3a6207f0a6a3e"
     },
     {
       "path": "originals/act-a.png",
@@ -115,20 +115,32 @@
   ],
   "files": [
     {
+      "path": "exports/family-report/index.html",
+      "sha256": "1da7d43a1082d381a4ff707ea64299b59c6bf0cd7ee853712194764a34e40fa1"
+    },
+    {
       "path": "exports/family-report/metrics.json",
-      "sha256": "c82bb67e955b4f78d8ea1cf03c759ff2009364a1fbc018b6ce70c754edc5704c"
+      "sha256": "51e69ec8a6894d83b802076aa73150120199b8bb1b354de4e06d73d2dc72c226"
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "4cdb317ab48d68f2fd4360d090ca25ee10c1b14cdb3ae9c64fcb7b1407eec8f8"
+      "sha256": "4efe6a5adff4ae0b3013a89ecd797f2b4bb02141c6090ab71263d3b940db21b9"
+    },
+    {
+      "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
+      "sha256": "d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466"
+    },
+    {
+      "path": "exports/family-report/sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png",
+      "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b"
     },
     {
       "path": "exports/family-report/tree.pdf",
-      "sha256": "86a57ede276504057af6d69d75b4dc039a3e92b1c1cb593af1aff54c51450503"
+      "sha256": "af3bd03cc4ebb05b3f5a23e8f7ba10131f4a237a8224e399374e6f0e103c3d64"
     }
   ],
   "privacy_revision": "owner-local",
-  "local_status": "verified",
+  "local_status": "draft",
   "deployed_status": "not_deployed",
-  "visual_qa": "Візуально перевірено всі сім сторінок звіту та аркуш дерева. Внутрішні переходи звірено."
+  "visual_qa": "2026-12-09: переглянуто рендери шести сторінок report.pdf та одноаркушевого tree.pdf."
 }

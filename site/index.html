@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ee">
+  <meta name="description" content="Відкритий комплект для дослідження українських родин з AI. Почніть із родинної розповіді й отримайте родовід, історії та архівні джерела у PDF.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:title" content="Історія вашого роду · genealogy-kit">
+  <meta property="og:description" content="Від родинної розповіді до дерева, історій і джерел.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <title>Історія вашого роду · genealogy-kit</title>
+</head>
+<body>
+  <a class="skip" href="#main">До основного вмісту</a>
+  <header class="top">
+    <div class="frame bar">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">genealogy-kit</a>
+      <nav aria-label="Основна навігація">
+        <a href="#story">Історія</a>
+        <a href="#report">Звіт</a>
+        <a href="#vidhuk">Відгук</a>
+        <a class="nav-start" href="#start">Почати</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="frame hero">
+      <div class="intro">
+        <p class="kicker">Відкритий комплект для родоводу</p>
+        <h1>Відновіть історію <em>вашого роду.</em></h1>
+        <p class="lead">Розкажіть AI-агенту, що пам’ятає ваша родина. Він перевірить зачіпки в доступних джерелах і підготує родинний звіт, велике PDF-дерево та інтерактивну сторінку з джерелами.</p>
+        <div class="actions">
+          <a class="button primary" href="#start">Почати дослідження</a>
+          <a class="button secondary" href="#report">Побачити зразок</a>
+        </div>
+        <p class="support">Працює з файловим агентом, зокрема Codex або Claude Code. Комплект безкоштовний.</p>
+      </div>
+      <figure class="tree-card">
+        <div class="tree-heading"><strong>Родинний звіт</strong><span>Зразок дерева</span></div>
+        <div class="tree">
+          <div class="tree-row">
+            <div class="person"><small>Дід</small><span>Остап</span></div>
+            <div class="person"><small>Баба</small><span>Софія</span></div>
+          </div>
+          <div class="connector fork" aria-hidden="true"></div>
+          <div class="tree-row">
+            <div class="person"><small>Мати</small><span>Марія</span></div>
+          </div>
+          <div class="connector stem" aria-hidden="true"></div>
+          <div class="tree-row">
+            <div class="person root"><small>Початкова особа</small><span>Леся</span></div>
+          </div>
+        </div>
+        <figcaption>Вигадана родинна гілка для демонстрації.</figcaption>
+      </figure>
+    </section>
+
+    <section class="story" id="story">
+      <div class="frame story-grid">
+        <div>
+          <p class="kicker">Історія з моєї родини</p>
+          <h2>Тепер ми знаємо, куди приїхати.</h2>
+        </div>
+        <div class="story-copy">
+          <p>У родині моєї дружини збереглася історія про прапрадіда, який виїхав до Америки, пішов на війну й помер. Поколіннями майже вся пам’ять про нього вміщалася в кілька речень.</p>
+          <p>За міграційними й військовими документами ми відновили його шлях. Він служив в армії США під час Першої світової, помер у Франції. Ми знайшли його фотографію і точне місце могили. Тепер дружина з мамою планують туди поїхати.</p>
+          <p>Я зібрав комплект, щоб інші родини теж могли повернутися до таких історій.</p>
+          <p class="signature">Андрій, автор genealogy-kit</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame section" id="start">
+      <p class="kicker">Як почати</p>
+      <h2>Відкрийте папку. Розкажіть, що знаєте.</h2>
+      <ol class="steps">
+        <li><h3>Завантажте ZIP</h3><p>Розпакуйте в окрему папку. Одне дослідження відповідає одній родині.</p><a class="button primary" href="genealogy-kit.zip">Завантажити комплект</a></li>
+        <li><h3>Відкрийте папку в агенті</h3><p>Агенту потрібен доступ до файлів цієї папки. Для архівів із входом допоможе браузер, яким агент може керувати і в якому ви вже ввійшли.</p></li>
+        <li><h3>Надішліть стартовий запит</h3><p>Розкажіть, що пам’ятаєте. Агент шукатиме предків на всіх гілках, доки є перспективні онлайн-джерела. Ви можете вказати потрібну гілку або межу поколінь.</p></li>
+      </ol>
+      <div class="start-prompt">
+        <p id="prompt-text">Прочитай START_PROMPT.md у цій папці й почни дослідження моєї родини за його інструкціями. Допоможи мені записати те, що я вже знаю. Потім досліджуй усі гілки вглиб у межах моєї мети. Перед завершенням переглянь їх ще раз і перевір кожну перспективну зачіпку. Наприкінці дай мені родинний звіт у PDF, велике PDF-дерево та інтерактивну HTML-сторінку.</p>
+        <div><button class="button secondary" id="copy-prompt" type="button" hidden>Скопіювати запит</button><p id="copy-status" role="status"></p></div>
+      </div>
+      <p class="fine">Дані зберігаються у вашій робочій папці. Умови обробки й тарифи залежать від AI-сервісу. Паролі для архівів вводите ви.</p>
+    </section>
+
+    <section class="report" id="report">
+      <div class="frame section report-grid">
+        <div>
+          <p class="kicker">Результат</p>
+          <h2>Звіт, який можна передати родині.</h2>
+          <p class="lead">У звіті є короткий підсумок, дерево та історії з посиланнями на джерела. Наприкінці можна переглянути доступні скани й дізнатися, які лінії залишилися відкритими.</p>
+          <a class="button primary" href="report.pdf">Відкрити зразок PDF</a>
+          <p class="fine">Усі люди й записи у зразку вигадані.</p>
+        </div>
+        <div class="report-notes">
+          <article><h3>Дерево й масштаб пошуку</h3><p>Покоління, встановлені предки, робочі зв’язки та обсяг переглянутих джерел.</p></article>
+          <article><h3>Спогади й знахідки</h3><p>Родинні історії, які можна прочитати від початку до кінця й перевірити за джерелами.</p></article>
+          <article><h3>Архівні докази</h3><p>Кадри з реквізитами й доступними посиланнями на оригінал. Відсутність скану або відкритого доступу позначається у звіті.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame section questions" aria-label="Поширені питання">
+      <h2>Що варто знати</h2>
+      <div>
+        <details><summary>Коли агент зупиниться?</summary><p>Агент продовжує доступні перевірки в межах першої хвилі. Відкладає глухі кути із записом причини. Просить вашої допомоги, коли є конкретна дія, яку він сам виконати не може.</p></details>
+        <details><summary>Чи потрібен FamilySearch?</summary><p>Вхід потрібен для частини матеріалів FamilySearch. Без нього агент може почати з інших джерел. Нову перевірку доступу варто робити, коли з’явиться конкретна книга або кадр.</p></details>
+        <details><summary>Як перевірити висновок?</summary><p>Прочитання, тотожність і спорідненість оцінюються окремо. Звіт показує, на чому тримається зв’язок і де залишається робоча версія. Нові докази можуть змінити висновок.</p></details>
+      </div>
+    </section>
+
+    <section class="feedback" id="vidhuk">
+      <div class="frame section feedback-grid">
+        <div><p class="kicker">Відгук</p><h2>Що вдалося дізнатися?</h2></div>
+        <div>
+          <p>Розкажіть, скільки нових предків вдалося знайти, скільки разів агент потребував допомоги й де пошук зупинився. Можна відповісти навіть із незавершеним дослідженням.</p>
+          <a class="button primary" href="https://docs.google.com/forms/d/e/1FAIpQLSd14PLo2DE5buX13ill-NS3vL48RmbhKKYDr9qfhnumHiZB3A/viewform">Залишити відгук</a>
+          <p class="fine">Відгук добровільний. Не вказуйте імен, архівних посилань чи родинних подробиць.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="frame bar footer">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="24" height="24">genealogy-kit</a>
+    <div><a href="https://github.com/AndriiPopovych/genealogy-kit">GitHub</a> <a href="https://github.com/AndriiPopovych/genealogy-kit/blob/main/LICENSE">MIT</a></div>
+  </footer>
+</body>
+</html>
