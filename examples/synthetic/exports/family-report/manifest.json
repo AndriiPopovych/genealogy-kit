@@ -1,6 +1,6 @@
 {
   "snapshot_at": "2026-11-22",
-  "topic": "Родина Навчальних\nСинтетичний приклад",
+  "topic": "Родина Навчальних",
   "audience": "owner",
   "record_refs": [
     {
@@ -102,7 +102,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "f11d3e193b3f11e4aee26f50b6c6a5b2069f12b0cf641ba35f4cf47862d16980"
+      "sha256": "822d5738359f8abdd0a4e34451644cb5ed127f372f899ad163b3a6207f0a6a3e"
     },
     {
       "path": "originals/act-a.png",
@@ -116,7 +116,7 @@
   "files": [
     {
       "path": "exports/family-report/index.html",
-      "sha256": "5b99d2e4fcddebfc505fbc7047c6c1bde343412691fffea60e7b226f795b84c7"
+      "sha256": "1da7d43a1082d381a4ff707ea64299b59c6bf0cd7ee853712194764a34e40fa1"
     },
     {
       "path": "exports/family-report/metrics.json",
@@ -124,7 +124,7 @@
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "017a50db6189e0a7c6227006688fb5c7ce294e75c70c24a8d3090b17c34527f4"
+      "sha256": "4efe6a5adff4ae0b3013a89ecd797f2b4bb02141c6090ab71263d3b940db21b9"
     },
     {
       "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
@@ -136,11 +136,11 @@
     },
     {
       "path": "exports/family-report/tree.pdf",
-      "sha256": "8ef57f8d486f0903b86dfb8fd2ab91ac3aa57dcdbfb73ebad2e5aa681cfd049d"
+      "sha256": "af3bd03cc4ebb05b3f5a23e8f7ba10131f4a237a8224e399374e6f0e103c3d64"
     }
   ],
   "privacy_revision": "owner-local",
   "local_status": "draft",
   "deployed_status": "not_deployed",
-  "visual_qa": "pending: перевірити всі сторінки й посилання перед передаванням"
+  "visual_qa": "2026-12-09: переглянуто рендери шести сторінок report.pdf та одноаркушевого tree.pdf."
 }

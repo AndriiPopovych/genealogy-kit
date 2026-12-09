@@ -58,6 +58,7 @@ class Tree:
                 for segment in wrap(value, font, size, self.card_width - 24):
                     lines.append(Line(segment, size, color, font, url))
             add(people[child]['display_name'], 16, '#173d35', 'KitBold')
+            add(f'Покоління {depth[child]} · {child}', 10)
             for kind, label in [('birth', 'Народження'), ('death', 'Смерть'), ('marriage', 'Шлюб')]:
                 entries = events.get((child, kind), [])
                 for value, url in entries:
@@ -69,7 +70,7 @@ class Tree:
                 parent = edge['roles']['parent']
                 working = edge['status'] == 'accepted_working'
                 ports.append((parent, len(lines), working))
-                add(people[parent]['display_name'] + ' · ' + status[edge['status']], 10, '#764e14' if working else '#355c4e', 'KitBold')
+                add(edge['id'] + ' · ' + people[parent]['display_name'] + ' · ' + status[edge['status']], 10, '#764e14' if working else '#355c4e', 'KitBold')
                 add(natures[edge.get('relationship_nature', 'unspecified')] + ' · впевненість ' +
                     levels[edge['relationship_confidence']['level']], 10)
                 depth[parent] = max(depth.get(parent, 0), depth[child] + 1)
@@ -141,10 +142,12 @@ class Tree:
         view.hAlign = 'CENTER'
         return view
 
-    def poster(self, path, title, snapshot):
+    def poster(self, path, title, snapshot, subtitle=None):
         width, height = landscape(A3)
         width = max(width, self.width + 72)
         heading = wrap(title.replace('\n', ' · '), 'KitBold', 25, width-72)
+        if subtitle:
+            heading.extend(wrap(subtitle, 'KitBold', 25, width-72))
         header_height = 84 + len(heading)*31
         height = max(height, self.height + header_height + 44)
         # /UserUnit збільшує фізичний формат для дуже великих схем.
