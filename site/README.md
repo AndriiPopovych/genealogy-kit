@@ -10,6 +10,10 @@ GitHub Pages публікує корінь гілки `gh-pages` репозит�
 
 До тієї самої публікації покладіть дозволений пакет як `genealogy-kit.zip` і демонстрацію як `report.pdf`. Зберіть ZIP за [переліком комплекту](../guide/release.md), а PDF візьміть із [вигаданого прикладу](../examples/synthetic/exports/family-report/report.pdf). Новий ZIP і копію PDF у `site/` не зберігайте. Без цих двох артефактів локальний HTTP-сервер показує сторінку, а локальні посилання завантаження працюють після їх додавання до тимчасової копії сайту.
 
+## Статистика відвідувань
+
+Cloudflare Web Analytics збирає статистику заходів і переглядів головної сторінки. Після публікації відкрийте `https://rodovid.popovych.dev/` і перевірте, чи з’явився перегляд у розділі **Observability → Analytics → Web Analytics** кабінету Cloudflare. [Показники Cloudflare](https://developers.cloudflare.com/web-analytics/data-metrics/).
+
 ## Заміна форми відгуку
 
 Агент дає посилання на сталу адресу [rodovid.popovych.dev/feedback/](https://rodovid.popovych.dev/feedback/). Вона відкриває форму автоматично. Якщо перехід не спрацює, сторінка показує посилання на ту саму форму.
