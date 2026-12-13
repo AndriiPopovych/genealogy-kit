@@ -39,6 +39,8 @@ nav a:hover, .footer a:hover { text-decoration: underline; }
 .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3.75rem, 8vw, 7rem); align-items: center; }
 .kicker { color: var(--green); font-size: .83rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1rem; }
 .lead { font-size: clamp(1.12rem, 2vw, 1.28rem); color: var(--quiet); max-width: 39rem; margin-block: 1.35rem; }
+.article-recommendation { border-inline-start: 2px solid var(--line); padding-inline-start: .85rem; color: var(--quiet); }
+.article-recommendation a { display: block; width: fit-content; font-weight: 660; }
 .actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-block: 1.75rem .9rem; }
 .button { display: inline-flex; width: fit-content; align-items: center; justify-content: center; min-height: 3rem; padding: .65rem 1.13rem; border: 1px solid var(--green); border-radius: .35rem; font: 660 .98rem/1.2 var(--sans); text-decoration: none; text-align: center; cursor: pointer; }
 .primary { background: var(--green); color: white; }
