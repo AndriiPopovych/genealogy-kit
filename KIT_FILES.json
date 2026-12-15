@@ -12,7 +12,7 @@
     {
       "path": "AGENTS.md",
       "version": "3.0.2-pilot",
-      "sha256": "7104a9ab46c23ac0322b3d3382baf5e4d45851b535fe73ae5b2834b53638c656",
+      "sha256": "0dc21f5bc43af5004c85daf708e4b6ac4716b5895a880e27e87ff88827c9093e",
       "type": "guide"
     },
     {
@@ -48,7 +48,7 @@
     {
       "path": "RESUME_PROMPT.md",
       "version": "3.0.2-pilot",
-      "sha256": "fda55368f7c3bf478206a5c8c0e9ea3d929a444ce876851c913e6faf603359b3",
+      "sha256": "29f0fea395312f0967351852b7cb58d8222d647921625dd0c61b4dba9d37c74e",
       "type": "template"
     },
     {
@@ -717,7 +717,7 @@
     {
       "path": "guide/research_control.md",
       "version": "3.0.2-pilot",
-      "sha256": "ebbe4bc5a4b6fa8756331383fdd020cf47e29287e53fa5c67c51f78663cfe510",
+      "sha256": "6971076108ab5d9e191b1240c3bdc832d0601d733adeccfee3456180838e49d7",
       "type": "guide"
     },
     {
@@ -747,7 +747,7 @@
     {
       "path": "examples/synthetic/research-control-scenarios.md",
       "version": "3.0.2-pilot",
-      "sha256": "e2746dcf0a375d9436ed6034dfaa2a56e318c9b16c1fd915f8acd574e0bd475a",
+      "sha256": "6d502850148ac0dbbdf266c584370202f3a7dff9d1deccbcbfa5d38d47d1dd99",
       "type": "example"
     },
     {
