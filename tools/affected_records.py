@@ -2,7 +2,7 @@
 """Черга перегляду залежностей і видань, лише читання."""
 import argparse,hashlib,json
 from pathlib import Path
-from validate_registry import Validator,sha
+from validate_registry import Validator,sha,dependencies
 
 def affected(root, changed):
  root=Path(root);v=Validator(root)
@@ -17,10 +17,7 @@ def affected(root, changed):
  reverse={}
  for typ,rows in v.rows.items():
   for r,_ in rows:
-   deps=[(x['type'],x['id']) for x in r.get('depends_on',[])]
-   if typ=='C':deps.append(('S',r['source_id']))
-   if typ=='L':deps.extend(('C',x) for x in r['claim_ids'])
-   for d in deps:reverse.setdefault(d,set()).add((typ,r['id']))
+   for d in dependencies(typ,r):reverse.setdefault(d,set()).add((typ,r['id']))
  impacted=set(seeds);todo=list(seeds)
  while todo:
   for x in reverse.get(todo.pop(),set())-impacted:impacted.add(x);todo.append(x)

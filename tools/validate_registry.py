@@ -25,6 +25,54 @@ OPTIONAL = {
  'SEARCH':'url_or_path source_ids document_key resource_channel access_status coverage_parts repeat_of repeat_reason positive_control notes',
  'CHANGE':'target_type notes'}
 REVIEW_FIELDS = {'reviewed_scope','reviewer','reviewer_type','reviewed_at','illegible_parts'}
+# Шкала збігу: порівняння запису з особою чи гіпотезою, окремо від status і рівнів впевненості.
+GRADES = {'exact','most_likely','likely','unlikely'}
+AGREEMENTS = {'exact','variant','within_drift','soft_mismatch','hard_mismatch','absent'}
+REJECTION_KINDS = {'hard_contradiction','superseded','duplicate','withdrawn'}
+HARD_KINDS = {'different_proven_parents','died_before_event','impossible_age','both_in_one_record','different_sex','other'}
+HIT_DISPOSITIONS = {'registered','kept_in_search','rejected_hard'}
+YEAR_FIELDS = {'birth_year','death_year','marriage_year','event_year','age'}
+NAME_FIELDS = {'given_name','surname','patronymic','maiden_name','place_name'}
+DRIFT_YEARS = 3
+OPTIONAL['L'] += ' match match_grade field_matches hard_contradictions rejection_kind duplicate_of'
+OPTIONAL['SEARCH'] += ' hits'
+
+
+def has_text(value):
+ return isinstance(value,str) and bool(value.strip())
+
+
+def explained(value):
+ # Перевіряємо наявність пояснення. Його історичний зміст оцінює дослідник.
+ if not has_text(value):return False
+ words=re.findall(r'[^\W_]+',value.casefold())
+ return len(words)>=2 and any(c.isalpha() for c in value) and ' '.join(words) not in {
+  'не наш','не наша','не знаю','немає даних','без пояснення','n a','no match','not ours'}
+
+
+def typed_refs(items):
+ for ref in items if isinstance(items,list) else []:
+  if isinstance(ref,dict) and isinstance(ref.get('type'),str) and isinstance(ref.get('id'),str):
+   yield ref['type'],ref['id']
+
+
+def match_dependencies(t,r):
+ if t=='L' and isinstance(r.get('duplicate_of'),str):yield 'L',r['duplicate_of']
+ items=r.get('hard_contradictions') if t=='L' else r.get('hits') if t=='SEARCH' else None
+ for item in items if isinstance(items,list) else []:
+  if isinstance(item,dict):yield from typed_refs(item.get('evidence_refs'))
+
+
+def dependencies(t,r):
+ yield from typed_refs(r.get('depends_on'))
+ if t=='C' and isinstance(r.get('source_id'),str):yield 'S',r['source_id']
+ if t=='L' and isinstance(r.get('claim_ids'),list):
+  for ident in r['claim_ids']:
+   if isinstance(ident,str):yield 'C',ident
+ if t=='S' and isinstance(r.get('derived_from_source_ids'),list):
+  for ident in r['derived_from_source_ids']:
+   if isinstance(ident,str):yield 'S',ident
+ yield from match_dependencies(t,r)
 
 
 def sha(path):
@@ -49,7 +97,7 @@ class Validator:
   if isinstance(v,dict):
    if t is not None and v.get('type')!=t:self.issue('reference_type',loc,'Посилання має неправильний простір ID.');return
    t=v.get('type');v=v.get('id')
-  if t not in self.index or not isinstance(v,str) or v not in self.index[t]:
+  if not isinstance(t,str) or t not in self.index or not isinstance(v,str) or v not in self.index[t]:
    self.issue('reference',loc,'Відсутнє або нетипізоване посилання.');return
   if owner==(t,v):self.issue('self_reference',loc,'Самопосилання.')
  def refs(self,v,t,loc,owner=None):
@@ -125,6 +173,124 @@ class Validator:
   if digest is not None:
    if not isinstance(digest,str) or not re.fullmatch('[0-9a-fA-F]{64}',digest):self.issue('sha256',loc,'Некоректний SHA-256.')
    elif self.hashes and sha(p)!=digest.lower():self.issue('sha256',loc,'Хеш не збігається.')
+ def grade(self,r,loc,required=False):
+  if 'match' not in r:
+   if required or 'match_grade' in r:self.enum(r.get('match_grade'),GRADES,loc+'.match_grade')
+   return r.get('match_grade')
+  if 'match_grade' in r:self.issue('alias_conflict',loc,'Задайте лише match.grade або match_grade.')
+  match=r['match'];at=loc+'.match'
+  if not isinstance(match,dict):self.issue('type',at,'Потрібен об’єкт із grade.');return
+  self.enum(match.get('grade'),GRADES,at+'.grade')
+  for k in ('agrees','differs'):
+   values=match.get(k,[])
+   if not isinstance(values,list) or not all(has_text(x) for x in values):
+    self.issue('type',at+'.'+k,'Потрібен масив непорожніх пояснень.')
+  for key in match.keys()-{'grade','agrees','differs'}:
+   self.issue('unknown_field',at+'.'+key,'Поле не перевіряється. Для деталей використовуйте field_matches поруч із match.',warning=True)
+  return match.get('grade')
+ def field_matches(self,items,loc):
+  hard=False
+  if not isinstance(items,list):self.issue('type',loc,'field_matches має бути масивом.');return hard
+  for i,m in enumerate(items):
+   at=f'{loc}[{i}]'
+   if not isinstance(m,dict):self.issue('type',at,'Порівняння поля має бути об’єктом.');continue
+   self.need(m,{'field','agreement'},at);self.enum(m.get('agreement'),AGREEMENTS,at+'.agreement')
+   if not has_text(m.get('field')):self.issue('type',at+'.field','Потрібна назва поля.');continue
+   if 'delta_years' in m and type(m['delta_years']) not in (int,float):self.issue('type',at+'.delta_years','Потрібна числова різниця.')
+   if m.get('agreement')!='hard_mismatch':continue
+   hard=True;d=m.get('delta_years')
+   if m.get('field') in YEAR_FIELDS and isinstance(d,(int,float)) and not isinstance(d,bool) and abs(d)<=DRIFT_YEARS and not has_text(m.get('note')):
+    self.issue('drift_called_hard',at,f'Розбіжність до {DRIFT_YEARS} років — звичайний дрейф записів; позначте within_drift або поясніть у note.',warning=True)
+   if m.get('field') in NAME_FIELDS and not has_text(m.get('note')):
+    self.issue('name_called_hard',at,'Форма імені, прізвища чи по батькові дрейфує; hard_mismatch потребує note.',warning=True)
+  return hard
+ def evidence(self,refs,loc,owner):
+  self.refs(refs,None,loc,owner)
+  if not refs or any(t not in {'S','C','L'} for t,_ in typed_refs(refs)):
+   self.issue('hard_evidence',loc,'Укажіть хоча б одне типізоване посилання на S, C або L.')
+ def hard_list(self,items,loc,owner):
+  if not isinstance(items,list):self.issue('type',loc,'hard_contradictions має бути масивом.');return
+  for i,h in enumerate(items):
+   at=f'{loc}[{i}]'
+   if not isinstance(h,dict):self.issue('type',at,'Суперечність має бути об’єктом.');continue
+   self.enum(h.get('kind'),HARD_KINDS,at+'.kind')
+   if not explained(h.get('note')):self.issue('hard_note',at+'.note','Поясніть, що саме виключає збіг.')
+   self.evidence(h.get('evidence_refs'),at+'.evidence_refs',owner)
+ def duplicate(self,r,loc):
+  target=r.get('duplicate_of');at=loc+'.duplicate_of'
+  if not has_text(target):self.issue('duplicate_of',at,'Для duplicate потрібен рядковий ID іншого L.');return
+  self.ref(target,'L',at,('L',r.get('id')))
+  other=self.index['L'].get(target)
+  if not other:return
+  def signature(link):
+   people=link.get('person_ids')
+   ids=sorted(x for x in people if isinstance(x,str)) if isinstance(people,list) else []
+   return link.get('kind'),link.get('relationship_nature','unspecified'),ids,link.get('roles')
+  if signature(r)!=signature(other):
+   self.issue('duplicate_mismatch',at,'Тип і природа зв’язку, склад осіб та їхні ролі мають збігатися.')
+ def match_rules(self,r,loc):
+  st=r.get('status');grade=self.grade(r,loc);rk=r.get('rejection_kind')
+  hard='field_matches' in r and self.field_matches(r['field_matches'],loc+'.field_matches')
+  hc=r.get('hard_contradictions',[])
+  if 'hard_contradictions' in r:self.hard_list(hc,loc+'.hard_contradictions',('L',r.get('id')))
+  if grade in ('exact','most_likely') and (hard or hc):self.issue('grade_conflict',loc,'Точний або найімовірніший збіг несумісний із жорсткою суперечністю.')
+  if grade=='unlikely' and st=='supported':self.issue('grade_status',loc,'supported несумісний з unlikely.')
+  if grade=='unlikely' and st=='accepted_working':self.issue('grade_status',loc,'Поясніть рішення accepted_working для unlikely.',warning=True)
+  if rk is not None:
+   self.enum(rk,REJECTION_KINDS,loc+'.rejection_kind')
+   if st!='rejected':self.issue('rejection_kind',loc,'rejection_kind діє лише для rejected.')
+  if rk=='duplicate':self.duplicate(r,loc)
+  elif r.get('duplicate_of') is not None:self.issue('duplicate_of',loc,'duplicate_of діє лише для duplicate.')
+  if st=='rejected':
+   if rk is None:
+    self.issue('rejection_kind',loc,'Уточніть причину відхилення в rejection_kind.',warning=True)
+   if not hc and (rk=='hard_contradiction' or rk is None and (grade or r.get('field_matches'))):
+    self.issue('soft_rejection',loc,'Для спростування потрібна суперечність із доказом. Слабкий збіг можна зберегти як unlikely.')
+   premises=set(match_dependencies('L',r))|set(typed_refs(r.get('depends_on')))
+   for t,pid in sorted(premises):
+    if rk!='duplicate' and t=='L' and self.index['L'].get(pid,{}).get('status')!='supported':
+     self.issue('soft_premise',loc,f'Зв’язок {pid} ще не supported. Перегляньте відхилення, якщо цей зв’язок зміниться.',warning=True)
+ def search_hits(self,r,loc):
+  hits=r['hits']
+  if not isinstance(hits,list):self.issue('type',loc+'.hits','hits має бути масивом.');return
+  for i,h in enumerate(hits):
+   at=f'{loc}.hits[{i}]'
+   if not isinstance(h,dict):self.issue('type',at,'Знахідка має бути об’єктом.');continue
+   if not has_text(h.get('as_written')):self.issue('empty',at+'.as_written','Укажіть текст знахідки.')
+   grade=self.grade(h,at,required=True);disposition=h.get('disposition')
+   self.enum(disposition,HIT_DISPOSITIONS,at+'.disposition')
+   hard='field_matches' in h and self.field_matches(h['field_matches'],at+'.field_matches')
+   if grade in ('exact','most_likely') and (hard or disposition=='rejected_hard'):
+    self.issue('grade_conflict',at,'Оцінка суперечить жорсткій розбіжності.')
+   if 'evidence_refs' in h and h['evidence_refs']!=[]:
+    self.evidence(h['evidence_refs'],at+'.evidence_refs',('SEARCH',r.get('id')))
+   if disposition=='rejected_hard':
+    locator=h.get('locator')
+    if not explained(h.get('hard_contradiction')):
+     self.issue('soft_rejection',at,'Поясніть суперечність у hard_contradiction або залиште kept_in_search.')
+    located=has_text(locator) and any(c.isalnum() for c in locator) and locator.strip().casefold() not in {'n/a','невідомо','unknown','немає'}
+    if not h.get('evidence_refs') and not located:
+     self.issue('hard_evidence',at,'Для rejected_hard додайте точне місце в locator або посилання в evidence_refs.')
+   refs=h.get('record_refs',[])
+   if disposition=='registered' and not refs:self.issue('record_refs',at,'registered потребує record_refs.')
+   if 'record_refs' in h:
+    self.refs(refs,None,at+'.record_refs')
+    if any(t not in {'P','C','L'} for t,_ in typed_refs(refs)):self.issue('record_refs',at,'Укажіть P, C або L.')
+   if grade in ('exact','most_likely','likely') and disposition=='kept_in_search':
+    self.issue('unregistered_hit',at,'Збіг likely або вище варто внести до P/C/L як candidate.',warning=True)
+ def evidence_cycles(self):
+  # Перевіряємо коло лише для нових посилань. Старі черги depends_on можуть бути взаємними.
+  for t in ('L','SEARCH'):
+   for ident,r in self.index[t].items():
+    todo=list(match_dependencies(t,r));seen=set()
+    while todo:
+     node=todo.pop()
+     if node==(t,ident):
+      self.issue('cycle',f'{t}:{ident}','Доказ чи позначка дубліката залежить від самого висновку.');break
+     if node in seen:continue
+     seen.add(node);kind,key=node
+     record=self.index.get(kind,{}).get(key)
+     if record:todo.extend(dependencies(kind,record))
  def cycles(self,graph,loc,warning=False):
   done=set();active=set()
   for start in graph:
@@ -136,6 +302,7 @@ class Validator:
     elif node not in done:
      active.add(node);stack.append((node,True));stack.extend((v,False) for v in graph.get(node,[]))
  def validate(self):
+  self.evidence_cycles()
   merges={};parents={};candidates={};candidate_parents={}
   for t,rows in self.rows.items():
    for r,loc in rows:
@@ -202,6 +369,7 @@ class Validator:
        if not r.get(k) or isinstance(r[k],str) and not r[k].strip():self.issue('decision_basis',loc+'.'+k,'Потрібне обґрунтування.',compat=True)
       if 'conflicts' not in r:self.issue('decision_basis',loc,'Потрібне conflicts (можна []).',compat=True)
       if not r.get('alternatives') and not r.get('alternative_search_scope'):self.issue('alternatives',loc,'Потрібні альтернативи або межі пошуку.',compat=True)
+     self.match_rules(r,loc)
     elif t=='SEARCH':
      q=r.get('question_id');qp=self.root/'state/questions.md'
      if isinstance(q,str) and (not qp.is_file() or not re.search(r'(?<![\w-])'+re.escape(q)+r'(?![\w-])',qp.read_text())):self.issue('question_reference',loc,'Q не знайдено у state/questions.md.')
@@ -218,6 +386,7 @@ class Validator:
         a,b=part.get('from'),part.get('to')
         if type(a) is int and type(b) is int and (a<1 or b<a):self.issue('coverage_range',loc,'Хибний діапазон.')
      if r.get('access_status') in ('access_blocked','not_checked') and r.get('coverage_parts'):self.issue('access_coverage',loc,'Без доступу немає оглянутих кадрів.')
+     if 'hits' in r:self.search_hits(r,loc)
     elif t=='CHANGE':
      target=r.get('target_id');typ=r.get('target_type')
      if isinstance(target,dict):self.ref(target,None,loc+'.target_id')
