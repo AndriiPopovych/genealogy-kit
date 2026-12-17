@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "1277cbed5633b63b50a172ea618631dd9ad79b7ec7a845b75a9dcc1ef2d5d893",
       "type": "guide"
     },
     {
@@ -300,7 +300,7 @@
     {
       "path": "guide/tools_and_memory.md",
       "version": "3.0.2-pilot",
-      "sha256": "e37dd8d017ef33627f372077923cdbbb74d404b5744f2399d03351f4432727e7",
+      "sha256": "3beb23d8163abfd7bef1f2bdb8d4361211c18fc4ef18236cad2752154151415b",
       "type": "guide"
     },
     {
@@ -656,8 +656,8 @@
     },
     {
       "path": "tools/requirements-downloads.txt",
-      "version": "3.0.1-local",
-      "sha256": "2bd1518eb1467e0873c994da1ef27fe0ad8861109bcf8927697113822efe29a0",
+      "version": "3.0.2-pilot",
+      "sha256": "8d3b68d4fe047b9b8e8a32faf83bce648b0f98fbcfab97bd39413746f1a63b7e",
       "type": "tool"
     },
     {
@@ -845,6 +845,24 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "tests/test_capture_identity.py",
+      "version": "3.0.2-pilot",
+      "sha256": "ac17e35095f1aa835c1fc7ef1777ae3f070ff1c11c68174590b587af4eb2bcd2",
+      "type": "tool"
+    },
+    {
+      "path": "tests/test_page_capture.py",
+      "version": "3.0.2-pilot",
+      "sha256": "b4019b245e8f63e1352182ca3709eb5c75e4c7284a892f674ea581bf034c7da5",
+      "type": "tool"
+    },
+    {
+      "path": "tools/page_capture.py",
+      "version": "3.0.2-pilot",
+      "sha256": "10c11df5010173206a5fbc0dba074618ca98897a60b6c0a3ff22a1fd6a39b38e",
+      "type": "tool"
     }
   ],
   "empty_directories": [
