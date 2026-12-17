@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "9ec1b7ad9e09384ef2d46e308f8cded23c3253a3f71afa7e962e45a309a992fc",
       "type": "guide"
     },
     {
@@ -845,6 +845,24 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "guide/consistency.md",
+      "version": "3.0.2-pilot",
+      "sha256": "26ae02ae612092db0ec41381fc1adf947c05e8bebfbdaa1fa73ebe40202dad39",
+      "type": "guide"
+    },
+    {
+      "path": "tests/test_consistency.py",
+      "version": "3.0.2-pilot",
+      "sha256": "2799e230f35371fbdf603009921568e664375b7535eaa1265d287ec81438c6ac",
+      "type": "tool"
+    },
+    {
+      "path": "tools/consistency.py",
+      "version": "3.0.2-pilot",
+      "sha256": "6bc0dadbbd0bbcfcb964a8fe1a3deddbfe13bcb6f1cab7d291c25e295c253cb5",
+      "type": "tool"
     }
   ],
   "empty_directories": [
