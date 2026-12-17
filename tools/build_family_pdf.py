@@ -469,6 +469,15 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             citations.append(external_link(prepared[claim['source_id']][1], 'Сторінка джерела'))
         return ' / '.join(citations)
 
+    from family_research import render_research
+    indexes['SEARCH'] = {record['id']: record for record in rows['searches']}
+
+    def case_citation(ident):
+        return ('<a href="#' + claim_anchors[ident] + '">Твердження ' + escape(ident)
+                + '</a> · ' + paragraph_html(evidence_markup(ident)))
+
+    research = render_research(plan.get('research_cases', []), claim_ids, indexes['SEARCH'], refs, case_citation)
+
     def references(section):
         claims = dict.fromkeys(section.get('claim_ids', []))
         for ident in section.get('link_ids', []):
@@ -739,7 +748,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             evidence = ''.join('<p>' + paragraph_html(escape(indexes['C'][cid]['normalized_statement']) +
                                ' · ' + evidence_markup(cid)) + '</p>' for cid in edge['claim_ids'])
             hypotheses.append((edge, question['question'], question['for'] + ' ' + question['against'], evidence))
-        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses)
+        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses, research=research)
         tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'], plan.get('subtitle'))
         panels = list(tree_panels(plan['root_person_id'], links))
         if len(panels) > 1:

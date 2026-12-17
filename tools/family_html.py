@@ -18,7 +18,7 @@ def paragraph_html(markup):
     return ElementTree.tostring(root, encoding='unicode', method='html')
 
 
-def render_html(path, plan, story, overview, tree, assets, hypotheses):
+def render_html(path, plan, story, overview, tree, assets, hypotheses, *, research=''):
     def render(block):
         if block is overview:
             return '<button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0">' + tree.svg() + '</div>'
@@ -37,6 +37,8 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
         return ''
 
     body = ''.join(render(block) for block in story)
+    body += research
+    research_nav = '<a href="#research">Як це з’ясували</a>' if research else ''
     cards = []
     for link, question, explanation, citations in hypotheses:
         item = escape(link['id'], quote=True)
@@ -59,4 +61,4 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
     template = (Path(__file__).resolve().parents[1] / 'templates/family_edition.html').read_text(encoding='utf-8')
     from string import Template
     path.write_text(Template(template).substitute(title=escape(plan['title']), snapshot=escape(plan['snapshot_at']),
-                    body=body, form=form, choices_nav='<a href="#choices">Робочі версії</a>' if cards else ''), encoding='utf-8')
+                    body=body, form=form, choices_nav=research_nav + ('<a href="#choices">Робочі версії</a>' if cards else '')), encoding='utf-8')

@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "a43893049da28c90fd1307a5a4f79050df924ead60a09386b622680844eb237c",
       "type": "guide"
     },
     {
@@ -777,7 +777,7 @@
     {
       "path": "tools/build_family_pdf.py",
       "version": "3.0.2-pilot",
-      "sha256": "5ca8b03111a734691e3531a963e47c6f9d35e70c367e121bcfeb4bc663785f50",
+      "sha256": "ca358fcc91dbd89f78d637fd18f644b369bf1ae0b52ad26a07a77e9a23df6bc3",
       "type": "tool"
     },
     {
@@ -807,7 +807,7 @@
     {
       "path": "templates/family_edition.html",
       "version": "3.0.2-pilot",
-      "sha256": "374597e410b1d79238a52befad6cb48e6524405842297de73d4b8552552e1e73",
+      "sha256": "2caf3308779650b36c605ec9598b264dfc0fb3da300e9ba21f131012f036f1d4",
       "type": "template"
     },
     {
@@ -819,7 +819,7 @@
     {
       "path": "tools/family_html.py",
       "version": "3.0.2-pilot",
-      "sha256": "1a672d20611c2aa249a9440d07c8ef683b9ed0ea656a4de8bca01dbeb03e0887",
+      "sha256": "5ac03c0d8234f6fda16ab1430ed63dfabd1f4a4aa84e37b3cb6585190eaa7c59",
       "type": "tool"
     },
     {
@@ -845,6 +845,24 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "guide/research_cases.md",
+      "version": "3.0.2-pilot",
+      "sha256": "b07170c656f14fb2523d2f3c7b9e0a51b8e3b07cc225b686bba68b5017a600a6",
+      "type": "guide"
+    },
+    {
+      "path": "tests/test_family_research.py",
+      "version": "3.0.2-pilot",
+      "sha256": "450d41b435fb0e29c978aacc8a2ca9ad44f7e75a2086a05ff4d53f100405ada7",
+      "type": "tool"
+    },
+    {
+      "path": "tools/family_research.py",
+      "version": "3.0.2-pilot",
+      "sha256": "ecf4bd3f6971be040870d0a5a8cc5f2800126fd45002ee9341f48b855e6ed9d7",
+      "type": "tool"
     }
   ],
   "empty_directories": [
