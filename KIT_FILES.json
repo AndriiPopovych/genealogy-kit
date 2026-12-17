@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "9aa86219ffafbe764499a7845d49fd7dd1eea5183f9a500ad4e6137e18a6f086",
       "type": "guide"
     },
     {
@@ -723,7 +723,7 @@
     {
       "path": "guide/pdf_reports.md",
       "version": "3.0.2-pilot",
-      "sha256": "816788a43bf1dc72fb915b6c98efbba6490cce852b082cc1ae0f88b9fd732ccb",
+      "sha256": "0723cae36ad613b0c08cb8b8b1e053c5624ec4f7b3cb30acc76cd70e81043764",
       "type": "guide"
     },
     {
@@ -777,7 +777,7 @@
     {
       "path": "tools/build_family_pdf.py",
       "version": "3.0.2-pilot",
-      "sha256": "5ca8b03111a734691e3531a963e47c6f9d35e70c367e121bcfeb4bc663785f50",
+      "sha256": "8202c78ab4b9372647066747fda7a319c5d5593016278d44411c24b5b5eac4d8",
       "type": "tool"
     },
     {
@@ -807,7 +807,7 @@
     {
       "path": "templates/family_edition.html",
       "version": "3.0.2-pilot",
-      "sha256": "374597e410b1d79238a52befad6cb48e6524405842297de73d4b8552552e1e73",
+      "sha256": "57983579960d603ce0e4a60597e1cd2e8dd67cefd65d3bade4da2a4fc65a6f4b",
       "type": "template"
     },
     {
@@ -819,7 +819,7 @@
     {
       "path": "tools/family_html.py",
       "version": "3.0.2-pilot",
-      "sha256": "1a672d20611c2aa249a9440d07c8ef683b9ed0ea656a4de8bca01dbeb03e0887",
+      "sha256": "2f8377b4a8a82ddfcac4a5c9f167ff5aeb370f573e6fa5b3d145d37c8083feba",
       "type": "tool"
     },
     {
@@ -845,6 +845,30 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "templates/family_focus.css",
+      "version": "3.0.2-pilot",
+      "sha256": "29323c208a3ce8eb7e7faa678c2ddaf4dadb0149da65f4e8223ca16288f4d6ca",
+      "type": "template"
+    },
+    {
+      "path": "templates/family_focus.js",
+      "version": "3.0.2-pilot",
+      "sha256": "234d60057379f9b31bfdad0d06171f5e7f3d760eba6a32998cc2955c90d3b7ed",
+      "type": "template"
+    },
+    {
+      "path": "tests/test_family_focus.py",
+      "version": "3.0.2-pilot",
+      "sha256": "5b9f9fa912f98e1834cb7abefe2b32fa92408cdd8baa73480c742976eba9482e",
+      "type": "tool"
+    },
+    {
+      "path": "tools/family_focus.py",
+      "version": "3.0.2-pilot",
+      "sha256": "61b1131b182a7e72bdd246eed314a373075e3f34c41c09e7947ac62b9ef68f0e",
+      "type": "tool"
     }
   ],
   "empty_directories": [

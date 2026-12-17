@@ -36,7 +36,9 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
             return '<div class="metrics">' + ''.join('<div>' + ''.join(render(item) for item in cell) + '</div>' for row in block._cellvalues for cell in row) + '</div>'
         return ''
 
-    body = ''.join(render(block) for block in story)
+    from family_focus import focus_html
+    focus_style, focus = focus_html(getattr(overview, 'focus_data', None))
+    body = ''.join(render(block) + (focus if block is overview else '') for block in story)
     cards = []
     for link, question, explanation, citations in hypotheses:
         item = escape(link['id'], quote=True)
@@ -59,4 +61,5 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
     template = (Path(__file__).resolve().parents[1] / 'templates/family_edition.html').read_text(encoding='utf-8')
     from string import Template
     path.write_text(Template(template).substitute(title=escape(plan['title']), snapshot=escape(plan['snapshot_at']),
+                    focus_style=focus_style,
                     body=body, form=form, choices_nav='<a href="#choices">Робочі версії</a>' if cards else ''), encoding='utf-8')

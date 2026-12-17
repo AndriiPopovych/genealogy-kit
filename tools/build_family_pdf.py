@@ -579,6 +579,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     story.append(anchored('Родинне дерево', 'h1', 'overview'))
     add('Почніть зліва й простежте лінії до старших поколінь. Пунктир веде до людини, чий зв’язок із родиною ще перевіряємо. Окремий PDF дозволяє збільшити кожну картку.', 'body')
     overview = tree.overview(content_width, 480)
+    from family_focus import focus_data
+    overview.focus_data = focus_data(plan, indexes, link_anchors, STATUS, LEVELS, NATURES)
     story.append(overview)
     if not links:
         add('Прийнятих переходів від початкової особи ще немає.', 'small')
