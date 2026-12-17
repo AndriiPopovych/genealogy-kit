@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Звідки відома дата? Демонстрація родинного архіву</title>
+<style>
+:root{--ink:#172f49;--blue:#254a66;--rose:#a22353;--wash:#f1f5f8;--rule:#ccd8e0;--sera:Charter,Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:17px/1.48 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+header,main,footer{width:min(1110px,92%);margin:auto}header{display:flex;align-items:center;gap:10px;padding:22px 0 17px;border-bottom:1px solid var(--rule);font-size:15px}header span{margin-left:auto;color:var(--blue);text-align:right;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(34px,5vw,54px)/1.14 var(--sera);letter-spacing:-.027em}main{padding-top:32px}.intro{color:var(--blue);margin:8px 0 28px}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}button:focus-visible{outline:3px solid #0479a7;outline-offset:4px}
+.grid{display:grid;grid-template-columns:40% 60%;align-items:start;background:white;border-radius:18px;box-shadow:0 8px 35px #1735510b;overflow:hidden}
+.left{padding:30px clamp(18px,3.2vw,44px)}.branch{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;position:relative;isolation:isolate;margin:0 0 25px}
+.branch svg{position:absolute;left:0;top:58px;width:100%;height:46px;z-index:-1;overflow:visible}
+.branch path{stroke:#9fb0c0;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+.branch[data-i="0"] .l,.branch[data-i="1"] .r,.branch[data-i="2"] path{stroke:var(--rose)}
+.branch button{border:1px solid var(--rule);border-radius:12px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.22;font-weight:600;background:white}
+.branch small{font-size:13px;font-weight:400;opacity:.87;margin-bottom:2px}
+.branch button:last-of-type{grid-column:1/3;width:49%;margin:38px auto 0}
+.branch button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+h2{font:normal clamp(24px,2.6vw,34px)/1.16 var(--sera)}#maiden{font-size:15px;color:var(--blue);margin:3px 0 16px}
+.events{border-bottom:1px solid var(--rule)}.event{display:flex;gap:10px;align-items:center;width:100%;padding:15px 5px;border-top:1px solid var(--rule);text-align:left}
+.event strong{font:normal 25px/1.1 var(--sera);min-width:58px;font-variant-numeric:tabular-nums}.event span{font-size:15px}.event[aria-pressed=true]{color:var(--rose);font-weight:650;box-shadow:inset 3px 0 var(--rose);padding-left:12px;background:#fff4f8}.event svg{margin-left:auto;flex-shrink:0}
+.right{background:#1d3953;color:white;align-self:stretch;padding:28px clamp(18px,3vw,40px) 32px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row h3{font-weight:530;font-size:18px}#zoom{font-size:14px;border:1px solid #a8c2ce;border-radius:20px;padding:6px 13px;white-space:nowrap}#zoom:disabled{visibility:hidden}
+#where{font-size:14px;margin-top:6px;color:#c2d9e6}#page{margin:22px 0 19px;overflow:hidden;border-radius:3px}#page svg{display:block;width:100%;height:auto}
+#verdict{display:inline-block;font-size:14px;color:#b9eddd;font-weight:600;margin-bottom:5px}#verdict[data-type="2"]{color:#ffd490}#interpret{font-size:16px;line-height:1.52;max-width:60ch}
+#back{font-size:14px;margin-top:19px;color:#d6e7f3;text-decoration:underline;text-underline-offset:4px}
+footer{padding:20px 0 30px;color:var(--blue);font-size:14px}footer b{font-weight:600}
+@media(max-width:790px){.grid{display:block}main{padding-top:20px}.intro{font-size:15px;margin-bottom:18px}.left,.right{padding:21px 18px}.branch{margin-bottom:18px}.branch button{height:52px}.branch svg{top:48px;height:33px}.branch button:last-of-type{margin-top:25px}.event{padding-block:11px}header{padding:14px 0;font-size:14px}header span{max-width:50%;font-size:12px}#maiden{margin-bottom:12px}.row h3{font-size:16px}.right{scroll-margin-top:10px}#interpret{font-size:15px}#page{margin:16px 0}}
+</style>
+<header><svg aria-hidden="true" width="28" height="25" viewBox="0 0 28 25"><path d="M4 4V12H24V4M14 12V21" fill="none" stroke="#a22353" stroke-width="2"/><g fill="#172f49"><circle cx="4" cy="4" r="4"/><circle cx="24" cy="4" r="4"/><circle cx="14" cy="21" r="4"/></g></svg><b>Родинний архів</b><span>Демонстрація на вигаданих даних</span></header>
+<main>
+<h1>Звідки відома дата?</h1>
+<p class="intro">Оберіть когось у дереві й натисніть на подію. На аркуші підсвітиться рядок, з якого взято дату.</p>
+<div class="grid">
+<section class="left" aria-label="Родина і події">
+<div class="branch" role="group" aria-label="Оберіть людину">
+<svg aria-hidden="true" viewBox="0 0 100 44" preserveAspectRatio="none"><path d="M24 0V15Q24 20 29 20H50V44" class="l"/><path d="M76 0V15Q76 20 71 20H50V44" class="r"/></svg>
+<button><small>Мати</small>Орися</button><button><small>Батько</small>Тиміш</button><button><small>Донька</small>Мирослава</button>
+</div>
+<h2 id="person"></h2><p id="maiden"></p>
+<div class="events" role="group" aria-label="Події та джерела"></div>
+</section>
+<section class="right" aria-label="Доказ" aria-live="polite">
+<div class="row"><h3 id="source"></h3><button id="zoom" aria-pressed="false">Збільшити</button></div>
+<p id="where"></p><div id="page"></div><span id="verdict"></span><p id="interpret"></p>
+<button id="back">Повернутися до подій</button>
+</section>
+</div>
+</main>
+<footer><b>Усі особи, дати та записи вигадані.</b> Аркуші намальовані для прикладу. У цьому макеті кожна подія має окреме джерело. Дані зберігаються в самому файлі.</footer>
+<script>
+const family=[
+ ['Орися Яснолист','Дівоче прізвище Міднодзвін','1821','1883','06.04','10.11','1823',12,74],
+ ['Тиміш Яснолист','Батько Мирослави','1819','1892','10.09','27.03','1818',26,83],
+ ['Мирослава Яснолист','Донька Орисі й Тимоша','1847','1912','12.08','04.02','1849',37,91]
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let i=2,k=0,zoom=false;
+function choose(j){
+ i=j;const a=family[i];$('.branch').dataset.i=i;
+ $$('.branch button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ $('#person').textContent=a[0];$('#maiden').textContent=a[1];
+ $('.events').innerHTML=['Народження','Смерть','Інша версія народження'].map((s,n)=>'<button class="event"><strong>'+a[[2,3,6][n]]+'</strong><span>'+s+'</span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 17"><path d="m6 3 5 5.5L6 14" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>').join('');
+ $$('.event').forEach((b,n)=>b.onclick=()=>{show(n);if(matchMedia('(max-width:790px)').matches){$('.right').scrollIntoView({block:'start'});$('#back').focus({preventScroll:true})}});
+ show(0)
+}
+function show(n){
+ k=n;zoom=false; const a=family[i],year=a[[2,3,6][k]],start=a[k===0?7:8],row=k===0?2:3;
+ $$('.event').forEach((b,t)=>b.setAttribute('aria-pressed',t===k));
+ $('#source').textContent=['Книга народжень','Книга померлих','Родинний зошит'][k];
+ $('#where').textContent=k===2?'Сторінка 8, запис без підпису':'Аркуш '+start+', запис № '+(start+row)+' за '+year+' рік';
+ $('#verdict').textContent=k===2?'Робоча версія':'Запис у книзі';
+ $('#verdict').dataset.type=k;
+ $('#interpret').textContent=k===2?'У зошиті вказано інший рік. Зберігаємо обидві версії. Для перевірки варто знайти запис про шлюб із зазначенням віку.':k===0?'У графі народження записано '+a[4]+'.'+year+'. Рік у родинному зошиті відрізняється на '+(i===1?'один рік.':'два роки.'):'У графі смерті записано '+a[5]+'.'+year+'. Цей запис засвідчує дату смерті. Рік народження має власне джерело.';
+ $('#zoom').disabled=k===2;
+ const nm=k===0&&i===0?'Орися Міднодзвін':a[0], y=86+row*42;
+ const rows=Array.from({length:5},(_,r)=>'<g transform="translate(0 '+(86+r*42)+')">'+(r===row?'<rect x="16" width="527" height="41" fill="#f5d5cf" stroke="#a22353" stroke-width="2"/>':'')+'<text x="28" y="28">'+(start+r)+'</text><text x="90" y="28">'+(r===row?nm:'—')+'</text><text x="374" y="28">'+(r===row?a[4+k]+'.'+year:'—')+'</text><path d="M18 42H542" stroke="#adb2a8"/></g>').join('');
+ $('#page').innerHTML='<svg role="img" aria-label="Вигаданий запис. '+nm+', '+year+'" viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="320" fill="#f8f4e6"/><g font-family="Georgia,serif" fill="#27394c" font-size="21">'+(k===2?'<path stroke="#b7c8d4" d="M12 98H545M12 152H545M12 206H545M12 260H545"/><path d="M48 10V308" stroke="#d99194"/><text x="68" y="78" font-size="18">Родинні записи</text><text x="65" y="144" font-size="31" font-style="italic">'+a[0]+'</text><text x="65" y="197" font-size="27" font-style="italic">Рік народження — '+year+'</text><path d="M278 204h74" stroke="#a22353" stroke-width="3"/>':'<text x="22" y="32" font-size="18">'+$('#source').textContent+', '+year+'</text><text x="471" y="32" font-size="16">арк. '+start+'</text><path d="M18 49H542M18 85H542M75 49V296M356 49V296" stroke="#97a19d"/><g font-size="17"><text x="28" y="74">№</text><text x="90" y="74">Ім’я та прізвище</text><text x="374" y="74">'+(k?'Дата смерті':'Народження')+'</text></g>'+rows)+'</g></svg>';
+ $('#zoom').textContent='Збільшити';$('#zoom').setAttribute('aria-pressed','false');
+ $('#zoom').onclick=()=>{zoom=!zoom;$('#page svg').setAttribute('viewBox',zoom?'338 '+(y-42)+' 220 126':'0 0 560 320');$('#zoom').textContent=zoom?'Весь аркуш':'Збільшити';$('#zoom').setAttribute('aria-pressed',zoom)}
+}
+$$('.branch button').forEach((b,n)=>b.onclick=()=>choose(n)); $('#back').onclick=()=>{$$('.event')[k].focus();$('.left').scrollIntoView({block:'nearest'})}; choose(2)
+</script></html>

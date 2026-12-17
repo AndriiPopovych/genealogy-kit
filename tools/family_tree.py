@@ -58,6 +58,7 @@ class Tree:
                 for segment in wrap(value, font, size, self.card_width - 24):
                     lines.append(Line(segment, size, color, font, url))
             add(people[child]['display_name'], 16, '#173d35', 'KitBold')
+            name_lines = len(lines)
             add(f'Покоління {depth[child]} · {child}', 10)
             for kind, label in [('birth', 'Народження'), ('death', 'Смерть'), ('marriage', 'Шлюб')]:
                 entries = events.get((child, kind), [])
@@ -83,7 +84,7 @@ class Tree:
                 y += line.size
                 offsets.append(y)
                 y += 5
-            self.cards[child] = dict(lines=lines, offsets=offsets, height=y + 8, ports=ports)
+            self.cards[child] = dict(lines=lines, name_lines=name_lines, offsets=offsets, height=y + 8, ports=ports)
         heights = [sum(self.cards[key]['height'] + 16 for key in ids) - 16 for ids in columns.values()]
         skipped = sum(depth[edge['roles']['parent']] > depth[edge['roles']['child']] + 1 for edge in links)
         track_space = skipped * 8
@@ -175,19 +176,21 @@ class Tree:
             page.UserUnit = PDFnumber(unit)
         canvas.save()
 
-    def svg(self):
+    def svg(self, profile_ids=None):
         out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" role="group" aria-label="Родинне дерево">']
         for points, working in self.edges:
             dash = ' stroke-dasharray="4 3"' if working else ''
             coords = " ".join(f"{x},{y}" for x, y in points)
             out.append(f'<polyline points="{coords}" fill="none" stroke="#577668"{dash}/>')
-        for card in self.cards.values():
+        for person, card in self.cards.items():
             x, y = card['x'], card['y']
             out.append(f'<rect x="{x}" y="{y}" width="{self.card_width}" height="{card["height"]}" rx="5" fill="#f2f6f2" stroke="#709186"/>')
-            for label, offset in zip(card['lines'], card['offsets']):
+            for i, (label, offset) in enumerate(zip(card['lines'], card['offsets'])):
                 weight = 700 if label.font == 'KitBold' else 400
                 markup = f'<text x="{x+12}" y="{y+offset}" font-family="Arial,sans-serif" font-size="{label.size}" font-weight="{weight}" fill="{label.color}">{escape(label.text)}</text>'
-                if label.url:
+                if profile_ids and i < card['name_lines']:
+                    markup = f'<a href="#{profile_ids[person]}" text-decoration="underline">{markup}</a>'
+                elif label.url:
                     markup = f'<a href="{escape(label.url, quote=True)}">{markup}</a>'
                 out.append(markup)
         return ''.join(out) + '</svg>'

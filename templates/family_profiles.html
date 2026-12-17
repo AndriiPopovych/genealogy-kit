@@ -1,0 +1,120 @@
+<style>
+#profiles{overflow-wrap:anywhere}
+#profiles details{padding:.2rem 1rem;border-top:1px solid #b9c9bd}
+#profiles summary{cursor:pointer;padding:.65rem 0;color:#155743;font-size:1.25rem;font-weight:bold}
+#profiles summary:focus-visible{outline:3px solid #a66509}
+#profiles details[open]{background:#fffefa;padding-bottom:1rem}
+#profiles article{border-left:3px solid #9fbab0;padding:.2rem 0 .2rem 1rem;margin:.5rem 0 1rem}
+#profiles article:target{border-color:#a66509}
+#profiles article>a:first-child{font-weight:bold}
+#profiles blockquote{margin:1rem 0;padding:.6rem 1rem;background:#edf3ec;white-space:pre-wrap}
+#profiles .caution{color:#814811}
+#profiles .scan{display:block;margin:.75rem 0;font:600 .92rem/1.5 system-ui}
+#profiles .scan img{width:100%;max-height:14rem;object-fit:contain;margin-bottom:.25rem}
+#scan-dialog{width:min(68rem,96vw);max-width:none;max-height:96vh;border:0;padding:.75rem;color:inherit}
+#scan-dialog::backdrop{background:#102a23cc}
+#scan-dialog .tools{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem}
+#scan-dialog button{font:600 .92rem/1.3 system-ui;min-height:44px;min-width:44px;margin:0;padding:.45rem}
+#scan-dialog .viewport{overflow:auto;height:58vh;background:#edece4;overscroll-behavior:contain}
+#scan-dialog .sheet{position:relative}
+#scan-dialog img{width:100%;border:none}
+#scan-dialog .box{position:absolute;outline:3px solid #a34712;box-shadow:0 0 0 5px #fff9;pointer-events:none}
+#scan-caption{max-height:14vh;overflow:auto;overflow-wrap:anywhere;margin:0 0 .6rem}
+@media(max-width:32rem){#profiles details{padding-inline:.65rem}#profiles article{padding-left:.7rem}}
+</style>
+<section id="profiles" aria-labelledby="profiles-title">
+  <h2 id="profiles-title">Профілі</h2>
+  <p>Оберіть ім’я тут або на дереві. Біля кожної дати можна перевірити, звідки вона походить.</p>
+  $cards
+</section>
+<dialog id="scan-dialog" aria-labelledby="scan-caption">
+  <p class="caption" id="scan-caption"></p>
+  <div class="tools">
+    <button type="button" data-action="close" autofocus>До події</button>
+    <button type="button" data-action="out" aria-label="Зменшити">−</button>
+    <button type="button" data-action="in" aria-label="Збільшити">+</button>
+    <button type="button" data-action="all">Весь кадр</button>
+    <button type="button" data-action="box">До позначки</button>
+  </div>
+  <div class="viewport" tabindex="0" aria-label="Зображення документа">
+    <div class="sheet"><img alt=""><span class="box" hidden></span></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const profiles = document.getElementById('profiles');
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !profiles.contains(target)) return;
+    const card = target.closest('details');
+    if (!card) return;
+    card.open = true;
+    (target === card ? card.querySelector('summary') : target).focus({preventScroll:true});
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', reveal);
+  document.addEventListener('DOMContentLoaded', reveal);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link && link.getAttribute('href') === location.hash) reveal();
+  });
+  const dialog = document.getElementById('scan-dialog');
+  if (!dialog.showModal) return;
+  const view = dialog.querySelector('.viewport');
+  const sheet = dialog.querySelector('.sheet');
+  const image = sheet.querySelector('img');
+  const mark = sheet.querySelector('.box');
+  let box, trigger;
+  function zoom(action) {
+    if (!image.naturalWidth) return;
+    const fit = Math.min(view.clientWidth, view.clientHeight * image.naturalWidth / image.naturalHeight);
+    const width = Math.max(1, image.clientWidth);
+    const height = Math.max(1, image.clientHeight);
+    let x = width <= view.clientWidth ? .5 : (view.scrollLeft + view.clientWidth/2) / width;
+    let y = height <= view.clientHeight ? .5 : (view.scrollTop + view.clientHeight/2) / height;
+    let size = width * (action === 'in' ? 1.6 : 1/1.6);
+    if (action === 'all') size = fit;
+    if (action === 'box' && box) {
+      const [left, top, w, h] = box;
+      x = left + w/2;
+      y = top + h/2;
+      size = .86 * Math.min(view.clientWidth/w, view.clientHeight/h * image.naturalWidth/image.naturalHeight);
+    }
+    sheet.style.width = Math.max(fit, Math.min(size, 16*view.clientWidth)) + 'px';
+    sheet.style.margin = 'auto';
+    view.scrollLeft = image.clientWidth*x - view.clientWidth/2;
+    view.scrollTop = image.clientHeight*y - view.clientHeight/2;
+  }
+  profiles.addEventListener('click', event => {
+    const link = event.target.closest('.scan');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    trigger = link;
+    box = link.dataset.box ? link.dataset.box.split(' ').map(Number) : null;
+    mark.hidden = !box;
+    dialog.querySelector('[data-action="box"]').hidden = !box;
+    if (box) ['left','top','width','height'].forEach((key,i) => mark.style[key] = box[i]*100 + '%');
+    image.alt = link.querySelector('img').alt;
+    const article = link.closest('article');
+    const name = article.closest('details').querySelector('summary').textContent;
+    document.getElementById('scan-caption').textContent =
+      [name, article.dataset.kind, article.querySelector('a').textContent, image.alt].join(' · ');
+    dialog.showModal();
+    image.onload = () => zoom(box ? 'box' : 'all');
+    image.onerror = () => {
+      mark.hidden = true;
+      document.getElementById('scan-caption').textContent += ' · Не вдалося відкрити файл. Перевірте папку sources.';
+    };
+    image.src = link.href;
+  });
+  dialog.addEventListener('click', event => {
+    const action = event.target.dataset.action;
+    if (action === 'close') dialog.close();
+    else if (action) zoom(action);
+  });
+  dialog.addEventListener('close', () => {
+    trigger.focus({preventScroll:true});
+    trigger.scrollIntoView({block:'center'});
+  });
+})();
+</script>
