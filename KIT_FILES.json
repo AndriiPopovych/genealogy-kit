@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "c9734d3fb2aae3432bd14b799e95ed09271b4917c2396f815f9677735396c802",
       "type": "guide"
     },
     {
@@ -353,8 +353,8 @@
     },
     {
       "path": "templates/records.md",
-      "version": "3.0.1-local",
-      "sha256": "9ae3c781b4ca5bd5e07e57d97ff25bacf1838f4e2aebc55aa9cc72599633688b",
+      "version": "3.0.2-pilot",
+      "sha256": "e1073dd43d681af140569c6573f645cce5dcfa77e1778eaddad61cc7c46713f1",
       "type": "template"
     },
     {
@@ -662,8 +662,8 @@
     },
     {
       "path": "tools/validate_registry.py",
-      "version": "3.0.1-local",
-      "sha256": "80f1b5ddab665eabe4163dbd7a8075ea7ad077cdafc5465ee80868a5d8cfa8dd",
+      "version": "3.0.2-pilot",
+      "sha256": "a738008cd9a03699a34094f7c18ea03efb688403aef45c4316b071516a8cb0c2",
       "type": "tool"
     },
     {
@@ -845,6 +845,12 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "version": "3.0.2-pilot",
+      "sha256": "cb21522040edf88a1b39edcca0415148ba7677521f9fa116c8c21fde9557e8a2",
+      "type": "tool"
     }
   ],
   "empty_directories": [

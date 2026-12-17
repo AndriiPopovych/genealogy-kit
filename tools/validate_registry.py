@@ -13,6 +13,7 @@ REQUIRED = {
  'L':'id kind person_ids roles claim_ids status identity_confidence relationship_confidence assessed_by assessed_at',
  'SEARCH':'id date question_id repository query_or_route method coverage gaps result next_step',
  'CHANGE':'id date target_id field old_value new_value reason evidence_refs confidence author applied'}
+AUTHOR_ROLES = {'coordinator','worker','verifier','human','tool'}
 LEVELS = {'high','medium','low','undetermined'}
 STATUSES = {'candidate','accepted_working','supported','unresolved','rejected'}
 KINDS = {'family_testimony','original_record','historical_copy','derivative_index','tree_assertion','research_report','catalog','reference_work'}
@@ -21,9 +22,9 @@ OPTIONAL = {
  'P':'name_variants claim_ids link_ids merged_into notes updated_at aliases',
  'S':'creator_or_informant creation_date_as_written received_at accessed_at url archive_locator digital_locator files derived_from_source_ids dependency_note review_status reviewed_scope reviewer reviewer_type reviewed_at transcript_path locator_conflicts locator_variants illegible_parts notes container member source_namespace old_id',
  'C':'event_type event_date place_as_written review_status reviewed_scope reviewer reviewer_type reviewed_at illegible_parts review_ref uncertainties recorded_at derivation assertion_context notes inference',
- 'L':'relationship_nature basis support conflicts missing_evidence alternatives alternative_search_scope next_discriminating_check revisit_if notes',
+ 'L':'relationship_nature basis support conflicts missing_evidence alternatives alternative_search_scope next_discriminating_check revisit_if notes independence_note',
  'SEARCH':'url_or_path source_ids document_key resource_channel access_status coverage_parts repeat_of repeat_reason positive_control notes',
- 'CHANGE':'target_type notes'}
+ 'CHANGE':'target_type notes change_group author_role'}
 REVIEW_FIELDS = {'reviewed_scope','reviewer','reviewer_type','reviewed_at','illegible_parts'}
 
 
@@ -91,6 +92,44 @@ class Validator:
     if not isinstance(ident,str) or not ident.strip():self.issue('id',loc,'Потрібен непорожній ID.');continue
     if ident in self.index[t]:self.issue('duplicate_id',loc,'Повторений ID у просторі '+t)
     else:self.index[t][ident]=r
+ def source_origins(self,source):
+  """Знайти початкові джерела й цикли. Один акт може мати кілька копій."""
+  roots=set();active=set();done=set();loops=set()
+  stack=[(source,False)]
+  while stack:
+   sid,leaving=stack.pop()
+   if leaving:
+    active.remove(sid);done.add(sid);continue
+   if sid in active:
+    loops.add(sid);continue
+   if sid in done or sid not in self.index['S']:continue
+   parents=self.index['S'][sid].get('derived_from_source_ids',[])
+   if not isinstance(parents,list):continue
+   if not parents:roots.add(sid)
+   active.add(sid);stack.append((sid,True))
+   stack.extend((x,False) for x in parents if isinstance(x,str))
+  return roots,loops
+ def supported_sources(self,r,loc):
+  claims=r.get('claim_ids')
+  if not isinstance(claims,list):return
+  sources=set()
+  for cid in claims:
+   if not isinstance(cid,str):continue
+   sid=self.index['C'].get(cid,{}).get('source_id')
+   if isinstance(sid,str):sources.add(sid)
+  origins={};cycles=set()
+  for sid in sorted(sources):
+   roots,loops=self.source_origins(sid);cycles.update(loops)
+   for root in roots:origins.setdefault(root,[]).append(sid)
+  if cycles:
+   self.issue('source_cycle',loc,'У походженні джерел є цикл через '+', '.join(sorted(cycles))+'. Перевірте derived_from_source_ids.',warning=True)
+  for root,group in sorted(origins.items()):
+   if len(group)>1:
+    self.issue('dependent_sources',loc,', '.join(group)+' мають спільне джерело '+root+'. Врахуйте спільну підставу лише один раз.',warning=True)
+  note=r.get('independence_note')
+  if isinstance(note,str) and note.strip():return
+  if origins and not any(self.index['S'][x].get('kind') in ('original_record','historical_copy') for x in origins):
+   self.issue('supported_without_record',loc,'Серед початкових джерел ('+', '.join(sorted(origins))+') немає акта чи історичної копії. Поясніть незалежність свідчень у independence_note.',warning=True)
  def review(self,r,loc):
   if 'review_status' not in r:return
   self.enum(r['review_status'],{'unread','machine_ocr_unverified','partial_review','reviewed'},loc+'.review_status')
@@ -197,6 +236,7 @@ class Validator:
         candidate_parents.setdefault(b,set()).add(a)
         if r.get('status') in ('supported','accepted_working'):parents.setdefault(a,[]).append(b)
      if r.get('status') in ('supported','accepted_working'):
+      if r['status']=='supported':self.supported_sources(r,loc)
       if not r.get('claim_ids'):self.issue('decision_evidence',loc,'Потрібне чинне посилання на підставу C.',compat=True)
       for k in ('basis','revisit_if','assessed_by','assessed_at'):
        if not r.get(k) or isinstance(r[k],str) and not r[k].strip():self.issue('decision_basis',loc+'.'+k,'Потрібне обґрунтування.',compat=True)
@@ -226,6 +266,10 @@ class Validator:
       self.ref(target,typ or (choices[0] if len(choices)==1 else None),loc+'.target_id')
      if 'evidence_refs' in r:self.refs(r['evidence_refs'],None,loc+'.evidence_refs')
      if type(r.get('applied')) is not bool:self.issue('type',loc,'applied має бути boolean.')
+     if 'change_group' in r and (not isinstance(r['change_group'],str) or not r['change_group'].strip()):self.issue('type',loc+'.change_group','Потрібен непорожній ID групи правок.')
+     if 'author_role' in r:self.enum(r['author_role'],AUTHOR_ROLES,loc+'.author_role')
+     if isinstance(r.get('field'),str) and re.search(r'[/,;\s]',r['field'].strip()):self.issue('composite_field',loc+'.field','Одне поле на CHANGE; спільну правку об’єднуйте change_group.',warning=True)
+     if r.get('field')=='status' and not r.get('evidence_refs'):self.issue('change_evidence',loc,'Зміна статусу без evidence_refs. Додайте посилання на підставу рішення.',warning=True)
   for child,options in candidate_parents.items():
    if len(options)>2:self.issue('competing_parents','L:'+child,'Понад два кандидатні біологічні батьки; зіставте альтернативи, без автоматичного злиття.',warning=True)
   self.cycles(merges,'P.merged_into');self.cycles(parents,'L.biological');self.cycles(candidates,'L.candidate_graph',True)
