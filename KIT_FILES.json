@@ -12,13 +12,13 @@
     {
       "path": "AGENTS.md",
       "version": "3.0.2-pilot",
-      "sha256": "0dc21f5bc43af5004c85daf708e4b6ac4716b5895a880e27e87ff88827c9093e",
+      "sha256": "c401f175407d2e738f79622c865b656d221f280b203b87242af1c52140af2c9e",
       "type": "guide"
     },
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "7d5d0a2808ab2304433fb242889cb7d6ae7d683b50217f0791e631754db7407d",
       "type": "guide"
     },
     {
@@ -353,8 +353,8 @@
     },
     {
       "path": "templates/records.md",
-      "version": "3.0.1-local",
-      "sha256": "9ae3c781b4ca5bd5e07e57d97ff25bacf1838f4e2aebc55aa9cc72599633688b",
+      "version": "3.0.2-pilot",
+      "sha256": "5f85b2029534fcfb785b980844a11e9b93fb955dbb4a5f164e136079e1c66df4",
       "type": "template"
     },
     {
@@ -590,8 +590,8 @@
     },
     {
       "path": "tools/affected_records.py",
-      "version": "3.0.1-local",
-      "sha256": "452f9ff61be0211962f6cf21a74d8c5b9aada41dc138e6f768ce5b325809df27",
+      "version": "3.0.2-pilot",
+      "sha256": "e3aa469b5f8a4a24243ed00fb40af7f02fee0de2bb8eafe1325811e8ab11c443",
       "type": "tool"
     },
     {
@@ -662,8 +662,8 @@
     },
     {
       "path": "tools/validate_registry.py",
-      "version": "3.0.1-local",
-      "sha256": "80f1b5ddab665eabe4163dbd7a8075ea7ad077cdafc5465ee80868a5d8cfa8dd",
+      "version": "3.0.2-pilot",
+      "sha256": "0c845408f415d9ad12f748a07de44bed2bccbe74b620ffc518a564ae7a6eff8f",
       "type": "tool"
     },
     {
@@ -845,6 +845,12 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "tests/test_match_grades.py",
+      "version": "3.0.2-pilot",
+      "sha256": "572da2c87792f2ff4f43d9b3c67aa76a1ae41afb6e928257c930954e3fc994a4",
+      "type": "tool"
     }
   ],
   "empty_directories": [
