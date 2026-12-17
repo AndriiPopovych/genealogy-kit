@@ -78,6 +78,9 @@ def ancestry(people, links, root_id):
             'biological_depth_supported_only': biological_supported_depth}
 
 
+NO_REVIEW = {'access_blocked', 'not_checked', 'catalog_only', 'method_failed'}
+
+
 def coverage(searches):
     """Окремі одиниці; текстові прогалини не вгадуються, OCR не є оглядом."""
     groups = defaultdict(list)
@@ -86,7 +89,7 @@ def coverage(searches):
     excluded = []
     for row in searches:
         reason = None
-        if row.get('access_status') in {'access_blocked', 'not_checked', 'catalog_only'}:
+        if row.get('access_status') in NO_REVIEW:
             reason = 'немає виконаного огляду'
         elif not row.get('document_key') or not row.get('coverage_parts'):
             reason = 'немає однозначних координат'
@@ -141,7 +144,7 @@ def metrics(people, links, sources, searches, root_id):
         if source.get('review_status') in {'reviewed', 'partial_review'} and source.get('reviewed_scope'):
             reviewed.add(key)
     for search in searches:
-        if search.get('access_status') in {'access_blocked', 'not_checked', 'catalog_only'}:
+        if search.get('access_status') in NO_REVIEW:
             continue
         if any(p.get('method', search.get('method')) in VISUAL_METHODS for p in search.get('coverage_parts', [])):
             # Для кількох справ один діапазон не визначає, яку з них бачили.

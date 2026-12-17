@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "32f4b5d24ff8d87e42f0e49428253e066532d4b76ace35a30a5939aab9bd48ac",
       "type": "guide"
     },
     {
@@ -269,8 +269,8 @@
     },
     {
       "path": "guide/lessons_learned.md",
-      "version": "3.0.1-local",
-      "sha256": "dba6f34ffd514bebca28b1987300642115e6ac5a7043a7a83a2ef2631963930d",
+      "version": "3.0.2-pilot",
+      "sha256": "638b347c38274841190958cad319713d9496ecc4fc54cb7fd74934de3bee8e71",
       "type": "guide"
     },
     {
@@ -353,8 +353,8 @@
     },
     {
       "path": "templates/records.md",
-      "version": "3.0.1-local",
-      "sha256": "9ae3c781b4ca5bd5e07e57d97ff25bacf1838f4e2aebc55aa9cc72599633688b",
+      "version": "3.0.2-pilot",
+      "sha256": "9603bea09cc005b14d63109a93f67e848dfbed1f38bdf09ef357d7b6563b8249",
       "type": "template"
     },
     {
@@ -662,8 +662,8 @@
     },
     {
       "path": "tools/validate_registry.py",
-      "version": "3.0.1-local",
-      "sha256": "80f1b5ddab665eabe4163dbd7a8075ea7ad077cdafc5465ee80868a5d8cfa8dd",
+      "version": "3.0.2-pilot",
+      "sha256": "92ef10485f080952e61fc07ace15b6e83f64d5844fcba84c5e041cdaf3aca729",
       "type": "tool"
     },
     {
@@ -771,7 +771,7 @@
     {
       "path": "tools/research_metrics.py",
       "version": "3.0.2-pilot",
-      "sha256": "17f58af190028531b0499dcdd6cd34817fa14402d31b2fad7ef0d23d21591354",
+      "sha256": "a02aca5b73316b2f600287e8802bab695e424c81e06e006418a9d420eb441371",
       "type": "tool"
     },
     {
@@ -845,6 +845,12 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "tests/test_search_control.py",
+      "version": "3.0.2-pilot",
+      "sha256": "884446a7d446057235d6cae33f3a7bf2b34d89744b9ea744b7660852b1c8b386",
+      "type": "tool"
     }
   ],
   "empty_directories": [
