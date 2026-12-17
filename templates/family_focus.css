@@ -1,0 +1,109 @@
+#family-focus {
+  --green: #205745;
+  --bronze: #855409;
+  --line: #779a87;
+  margin: 1rem 0;
+  font: 14px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  color: #344d44;
+}
+#family-focus summary {
+  padding: .85rem 1rem;
+  background: var(--green);
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+#family-focus summary:focus-visible, .ff-current:focus-visible {
+  outline: 3px solid #a66509;
+  outline-offset: 2px;
+}
+.ff-stage {
+  padding: clamp(.6rem, 2vw, 1.4rem);
+  text-align: center;
+  background: #fffdf7;
+  border: 1px solid #bccdc0;
+}
+.ff-stage button { background: none; color: var(--green); margin: 0; padding: 0 }
+.ff-stage button:hover { text-decoration: underline; text-underline-offset: .18em }
+.ff-trail {
+  display: flex;
+  align-items: center;
+  gap: .25rem .65rem;
+  flex-wrap: wrap;
+  padding-bottom: .8rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #d6e0d7;
+}
+.ff-trail strong, .ff-label {
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font: 650 .72rem/1.4 system-ui;
+}
+.ff-trail button { min-height: 2.5rem; text-decoration: underline }
+.ff-trail a { font-size: .8rem; padding: .2rem .4rem; background: #eaf2e9 }
+.ff-trail b { color: var(--green) }
+.ff-note { flex-basis: 100%; text-align: left }
+.ff-parents, .ff-grid { display: grid; gap: clamp(.45rem, 1.5vw, .85rem) }
+.ff-parents { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.ff-branch { display: grid; align-content: end; gap: .5rem; position: relative; padding-bottom: 1.6rem }
+.ff-branch:has(> :only-child) { grid-template-rows: 1fr }
+.ff-branch:not(:empty)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(50% + clamp(.225rem, .75vw, .425rem));
+  height: 1.6rem;
+  border: solid var(--line);
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 .8rem;
+}
+.ff-branch:last-child::after { left: auto; right: 50%; transform: scaleX(-1) }
+.ff-branch:has(.ff-working)::after { border-style: dashed; border-color: var(--bronze) }
+.ff-parents::after, .ff-below::before, .ff-above::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 1rem;
+  margin: auto;
+  background: var(--line);
+}
+.ff-parents::after { grid-column: 1 / -1; margin-top: calc(-1 * clamp(.45rem, 1.5vw, .85rem)) }
+.ff-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)) }
+.ff-compact .ff-grid { grid-template-columns: repeat(auto-fit, minmax(min(47%, 10rem), 1fr)) }
+.ff-group h3 { margin: 1.25rem 0 .5rem; font: 650 .95rem/1.3 system-ui; color: var(--green) }
+.ff-below h3, .ff-above h3 { margin-top: 0 }
+.ff-current {
+  padding: 1rem;
+  width: fit-content;
+  min-width: min(100%, 15rem);
+  max-width: 100%;
+  margin: auto;
+  background: var(--green);
+  border-radius: .5rem;
+  color: #f7fcf8;
+}
+.ff-current strong { display: block; font: 700 1.45rem/1.25 Georgia, serif; margin: .2rem 0 }
+.ff-card {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  align-items: center;
+  padding: .7rem .4rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: white;
+  font-size: .82rem;
+}
+.ff-card button { min-height: 2.75rem; width: 100%; font: 700 1.05rem/1.2 Georgia, serif }
+.ff-compact button, .ff-parents button { font-size: clamp(.93rem, 4.5vw, 1.05rem) }
+.ff-id { display: block; font: .75rem/1.4 system-ui; margin-top: .2rem }
+.ff-card a { padding: .25rem 0 }
+.ff-stage .ff-working { border: 2px dashed var(--bronze); background: #fff6e2; color: #67450d }
+.ff-working a, .ff-working button { color: #67450d }
+.ff-route { box-shadow: 0 0 0 3px #6eaa97 }
+.ff-groups { margin-top: 1.2rem; border-top: 1px solid #d6e0d7 }
+.ff-groups button { text-decoration: underline; min-height: 2.75rem; background: #eaf2e9 }
+.ff-ref { background: #f0eee6; padding: .6rem }
+@media print { #family-focus { display: none } }
