@@ -18,7 +18,7 @@
     {
       "path": "CHANGELOG.md",
       "version": "3.0.2-pilot",
-      "sha256": "5d7ac0657a492b916be6ffc78a6766c514bd8dc2ec531f2dbd7a50a9382e9390",
+      "sha256": "65123772267c4bc7f681f04421be47f7435f8f182ca064cd144ac42e9a3a3615",
       "type": "guide"
     },
     {
@@ -777,7 +777,7 @@
     {
       "path": "tools/build_family_pdf.py",
       "version": "3.0.2-pilot",
-      "sha256": "5ca8b03111a734691e3531a963e47c6f9d35e70c367e121bcfeb4bc663785f50",
+      "sha256": "8da30c02725a0dc82efc4b885d6657a2b000c9f871c803ebc041e0fe1096e05b",
       "type": "tool"
     },
     {
@@ -813,13 +813,13 @@
     {
       "path": "tools/family_tree.py",
       "version": "3.0.2-pilot",
-      "sha256": "bd2643b35896ae8d9807fda8a644dc4923ef798605beb4ccacb8438fc39a6604",
+      "sha256": "5ed5c9933132da0af3286ee772816ea3a691718b432adb1dfa7d063c2dc5d9bd",
       "type": "tool"
     },
     {
       "path": "tools/family_html.py",
       "version": "3.0.2-pilot",
-      "sha256": "1a672d20611c2aa249a9440d07c8ef683b9ed0ea656a4de8bca01dbeb03e0887",
+      "sha256": "7f37275c0719817ee98dce627ebadfa67ff0edf25c851381a5d7a9f651ff51aa",
       "type": "tool"
     },
     {
@@ -845,6 +845,30 @@
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
       "type": "example"
+    },
+    {
+      "path": "guide/profiles.md",
+      "version": "3.0.2-pilot",
+      "sha256": "f79b30375ef03a1404b3e524b47bc5f36d97323b81badae6b52c3bb7e5ee6b4d",
+      "type": "guide"
+    },
+    {
+      "path": "templates/family_profiles.html",
+      "version": "3.0.2-pilot",
+      "sha256": "8cafe929f0d1c00789ca73707a728884692045ab96f8d2e5a4263107e413ec7d",
+      "type": "template"
+    },
+    {
+      "path": "tests/test_profiles.py",
+      "version": "3.0.2-pilot",
+      "sha256": "8e2b8e033c38d841aa0e30badbcc829c6d87b6508a832556bd8959bfe6e43ccd",
+      "type": "tool"
+    },
+    {
+      "path": "tools/family_profiles.py",
+      "version": "3.0.2-pilot",
+      "sha256": "10c85437de0783aef275e05bfb55d12eb5f8347608b6645576061b2e649c0b30",
+      "type": "tool"
     }
   ],
   "empty_directories": [

@@ -739,7 +739,13 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             evidence = ''.join('<p>' + paragraph_html(escape(indexes['C'][cid]['normalized_statement']) +
                                ' · ' + evidence_markup(cid)) + '</p>' for cid in edge['claim_ids'])
             hypotheses.append((edge, question['question'], question['for'] + ' ' + question['against'], evidence))
-        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses)
+        profiles = None
+        if plan.get('profiles', False) is not False:
+            from family_profiles import render_profiles
+            profiles = render_profiles(plan, indexes, refs, tree.cards, prepared, assets,
+                                       claim_anchors, anchors, link_anchors, LEVELS, STATUS, SOURCE_KINDS)
+        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses,
+                    profiles=profiles)
         tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'], plan.get('subtitle'))
         panels = list(tree_panels(plan['root_person_id'], links))
         if len(panels) > 1:
