@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Лише структурна перевірка. Не змінює файли й не встановлює спорідненості."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -135,6 +136,33 @@ class Validator:
     elif node in active:self.issue('cycle',loc,'Цикл через '+node,warning=warning)
     elif node not in done:
      active.add(node);stack.append((node,True));stack.extend((v,False) for v in graph.get(node,[]))
+ def search_control(self,r,loc):
+  status=r.get('access_status')
+  control=r.get('positive_control')
+  if isinstance(control,str) and control.strip():
+   return  # Попередній формат описував контроль словами.
+  if 'positive_control' in r:
+   valid=isinstance(control,dict)
+   if valid:
+    n,got=control.get('expected'),control.get('observed')
+    valid=(type(n) is int and n>0 and type(got) is int and got>=0 and
+           isinstance(control.get('query'),str) and control['query'].strip())
+    try:
+     stamp=control.get('checked_at')
+     if not isinstance(stamp,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:[.]\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?',stamp):
+      raise ValueError
+     datetime.fromisoformat(stamp.replace('Z','+00:00'))
+    except ValueError:
+     valid=False
+   if not valid:
+    self.issue('control_shape',loc+'.positive_control','Потрібні query, ціле expected від 1, ціле observed від 0 і дата checked_at у форматі ISO.')
+   elif status=='searched_no_match' and got<n:
+    self.issue('failed_control',loc,'Контроль не знайшов усі відомі записи. Перевірте метод і вкажіть method_failed.')
+   return
+  parts=r.get('coverage_parts')
+  if status=='searched_no_match' and not (isinstance(parts,list) and any(
+    isinstance(p,dict) and all(p.get(k) for k in ('unit','from','to','fields','method')) for p in parts)):
+   self.issue('negative_scope',loc,'Додайте контрольний запит або межі ручного перегляду в coverage_parts.',warning=True)
  def validate(self):
   merges={};parents={};candidates={};candidate_parents={}
   for t,rows in self.rows.items():
@@ -205,7 +233,8 @@ class Validator:
     elif t=='SEARCH':
      q=r.get('question_id');qp=self.root/'state/questions.md'
      if isinstance(q,str) and (not qp.is_file() or not re.search(r'(?<![\w-])'+re.escape(q)+r'(?![\w-])',qp.read_text())):self.issue('question_reference',loc,'Q не знайдено у state/questions.md.')
-     if 'access_status' in r:self.enum(r['access_status'],{'not_checked','catalog_only','images_available','access_blocked','searched_no_match'},loc+'.access_status')
+     if 'access_status' in r:self.enum(r['access_status'],{'not_checked','catalog_only','images_available','access_blocked','searched_no_match','method_failed'},loc+'.access_status')
+     self.search_control(r,loc)
      if r.get('repeat_of'):
       self.ref(r['repeat_of'],'SEARCH',loc+'.repeat_of',owner)
       if not r.get('repeat_reason'):self.issue('repeat_reason',loc,'Немає причини повтору.')
