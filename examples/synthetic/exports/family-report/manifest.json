@@ -167,7 +167,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "698ea49b58c6a49c3db170ca9c3933332a531b565901541da159339ce63a891d"
+      "sha256": "7002bc8d719fcc085b7202bd4eeba13e9daa8908a9c9a11d192697413298184e"
     },
     {
       "path": "originals/act-a.png",
@@ -181,7 +181,7 @@
   "files": [
     {
       "path": "exports/family-report/index.html",
-      "sha256": "a3f246c73d4e3a8f6e57709c27afe8d38c56ac25a7af0184c9c711b7f2b1a7de"
+      "sha256": "859ab7ce9db9c2d89af915a311f09eb61afee2a0f4805004becfd8d09078a2ef"
     },
     {
       "path": "exports/family-report/metrics.json",
@@ -189,7 +189,7 @@
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "8458da36a621424d88c847e923f9d9f03183797eeba385c1b66e738c04835de3"
+      "sha256": "34ca2be33066300aa8507c4299674f5f942511eca319127652f4156a0e2ae949"
     },
     {
       "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
@@ -202,6 +202,90 @@
     {
       "path": "exports/family-report/tree.pdf",
       "sha256": "7c00192d0052b2bdb1c10f0f4fef3a15469bb878dc31e66b376791b1b8bcb907"
+    }
+  ],
+  "stories": [
+    {
+      "placement": "opening",
+      "automatic": false,
+      "conditional": false,
+      "refs": [
+        {
+          "type": "C",
+          "id": "C2"
+        },
+        {
+          "type": "C",
+          "id": "C3"
+        },
+        {
+          "type": "C",
+          "id": "C8"
+        },
+        {
+          "type": "C",
+          "id": "C9"
+        },
+        {
+          "type": "L",
+          "id": "L10"
+        },
+        {
+          "type": "L",
+          "id": "L13"
+        },
+        {
+          "type": "L",
+          "id": "L14"
+        },
+        {
+          "type": "S",
+          "id": "S2"
+        },
+        {
+          "type": "S",
+          "id": "S3"
+        },
+        {
+          "type": "S",
+          "id": "S6"
+        }
+      ]
+    },
+    {
+      "placement": "opening",
+      "automatic": false,
+      "conditional": true,
+      "refs": [
+        {
+          "type": "C",
+          "id": "C1"
+        },
+        {
+          "type": "C",
+          "id": "C2"
+        },
+        {
+          "type": "C",
+          "id": "C3"
+        },
+        {
+          "type": "L",
+          "id": "L1"
+        },
+        {
+          "type": "S",
+          "id": "S1"
+        },
+        {
+          "type": "S",
+          "id": "S2"
+        },
+        {
+          "type": "S",
+          "id": "S3"
+        }
+      ]
     }
   ],
   "privacy_revision": "owner-local",

@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
 
 from research_metrics import load, metrics
+from family_stories import discover, select_stories
 
 STATUS = {'supported': 'Добре обґрунтовано', 'accepted_working': 'Робочий зв’язок',
           'candidate': 'Кандидат', 'unresolved': 'Не вирішено', 'rejected': 'Відхилено'}
@@ -266,7 +267,9 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         refs.update(('P', ident) for ident in link['person_ids'])
         claim_ids.update(link['claim_ids'])
     sections = plan.get('sections', [])
-    family_stories = plan.get('stories', [])
+    scan = discover(rows, plan['root_person_id'])
+    highlights, further = select_stories(plan, indexes, scan)
+    family_stories = highlights + further
     narrative = sections + family_stories + ([plan['challenge']] if plan.get('challenge') else [])
     if plan.get('summary_refs'):
         narrative.append(plan['summary_refs'])
@@ -523,7 +526,27 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                                   ('LEFTPADDING',(0,0),(-1,-1),20), ('RIGHTPADDING',(0,0),(-1,-1),20),
                                   ('TOPPADDING',(0,0),(-1,-1),18), ('BOTTOMPADDING',(0,0),(-1,-1),18)]))
     masthead.family_heading = True
+
+    def tell(section):
+        add(section['title'], 'h2')
+        if section['note']:
+            add(section['note'], 'caption')
+        add(section['text'])
+        # Прямі цитати поруч із сюжетом, повний ланцюг джерел доступний за L.
+        citations = section.get('claim_ids', [])
+        references({'claim_ids': citations} if citations else section)
+        ids = section.get('link_ids', [])
+        if ids:
+            story.append(Paragraph('Перевірити зв’язки · ' + ', '.join(
+                internal_link(i, link_anchors) for i in ids), styles['small']))
+
     story.append(masthead)
+    if highlights:
+        story.append(anchored('Історії родини', 'h1', 'stories'))
+        for section in highlights:
+            tell(section)
+        add('Що вдалося встановити', 'h1')
+
     add(plan['summary'], 'lead')
     if plan.get('summary_refs'):
         references(plan['summary_refs'])
@@ -531,7 +554,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         add('Що змінилося', 'h2')
         add(plan['changes'])
     contents = {'Родинне дерево': 'overview'}
-    if family_stories:
+    if highlights:
         contents['Історії родини'] = 'stories'
     if link_anchors or claim_anchors:
         contents['Твердження й докази'] = 'evidence'
@@ -591,12 +614,10 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     story.append(overview)
     if not links:
         add('Прийнятих переходів від початкової особи ще немає.', 'small')
-    if family_stories:
-        story.append(anchored('Історії родини', 'h1', 'stories'))
-        for section in family_stories:
-            add(section['title'], 'h2')
-            add(section['text'])
-            references(section)
+    if further:
+        add('Інші історії та відкриті питання', 'h1')
+        for section in further:
+            tell(section)
     if plan.get('challenge'):
         add('Що ускладнило пошук', 'h2')
         add(plan['challenge']['text'])
@@ -774,10 +795,18 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         (staging / 'metrics.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if any(digest(path.read_bytes()) != before for path, before in input_hashes.items()):
             raise ValueError('Вхідний зріз змінився під час побудови; повторіть зі сталими даними.')
+        # Непрямі depends_on враховуємо для CHANGE без показу додаткових актів у тексті.
+        for section in family_stories:
+            refs.update(section['dependencies'])
         manifest = {'snapshot_at': plan['snapshot_at'], 'topic': plan['title'], 'audience': plan['audience'],
                     'record_refs': [{'type': kind, 'id': ident, 'sha256': digest(json.dumps(indexes[kind][ident], ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode())} for kind, ident in sorted(refs)],
                     'input_files': [{'path': str(path.relative_to(root)), 'sha256': value} for path, value in sorted(input_hashes.items())],
                     'files': [{'path': str((output / path.relative_to(staging)).relative_to(root)), 'sha256': digest(path.read_bytes())} for path in sorted(staging.rglob('*')) if path.is_file()],
+                    'stories': [{'placement': 'opening' if i < len(highlights) else 'later',
+                                 'automatic': section['automatic'],
+                                 'conditional': bool(section.get('condition', '').strip()),
+                                 'refs': [{'type': k, 'id': key} for k, key in section['dependencies']]}
+                                for i, section in enumerate(family_stories)],
                     'privacy_revision': plan.get('privacy_review', {}).get('scope', 'owner-local'),
                     'local_status': 'draft', 'deployed_status': 'not_deployed',
                     'visual_qa': 'pending: перевірити всі сторінки й посилання перед передаванням'}
