@@ -102,5 +102,22 @@
         "role": "synthetic_text"
       }
     ]
+  },
+  {
+    "id": "S6",
+    "title": "Умовний запис про два двори",
+    "kind": "original_record",
+    "provenance": "Вигаданий текст для навчального прикладу",
+    "locator": "Рядки L01–L04",
+    "files": [
+      {
+        "path": "transcripts/household.txt",
+        "provenance": "Вигаданий текст для навчального прикладу",
+        "received_at": "2026-12-18",
+        "sha256": "7d45fbdb215c5817d83122217aa20c66b29303f024872a63c608b9c8794d3e90",
+        "bytes": 737,
+        "role": "synthetic_text"
+      }
+    ]
   }
 ]

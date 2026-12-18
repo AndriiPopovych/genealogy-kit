@@ -23,5 +23,25 @@
     "id": "P5",
     "display_name": "Орест Зразковий",
     "living_status": "unknown"
+  },
+  {
+    "id": "P6",
+    "display_name": "Данило Навчальний",
+    "living_status": "unknown"
+  },
+  {
+    "id": "P7",
+    "display_name": "Олена Тиха",
+    "living_status": "unknown"
+  },
+  {
+    "id": "P8",
+    "display_name": "Лука Прикладний",
+    "living_status": "unknown"
+  },
+  {
+    "id": "P9",
+    "display_name": "Ярина Ясна",
+    "living_status": "unknown"
   }
 ]

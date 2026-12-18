@@ -1,0 +1,38 @@
+#fan {padding:clamp(.8rem,3vw,1.55rem);background:#fffdf8;border:1px solid #cbd6c9;border-radius:12px}
+#fan h3 {margin:0;font-size:1.65rem;color:#174f3c}
+#fan h4 {margin:1.3rem 0 .6rem;font-size:1.15rem}
+.fan-chart svg {display:block;width:100%;max-height:25rem}
+.fan-chart text {text-anchor:middle;pointer-events:none}
+.fan-chart g {cursor:pointer}
+.fan-chart g path {stroke:#fffdf8;stroke-width:2.5}
+.fan-chart g [stroke-dasharray="6 4"] {stroke:#856731}
+.fan-chart g:hover path,.fan-chart g:focus-visible path,.fan-chart g[aria-pressed="true"] path {stroke:#234e42;stroke-width:4}
+.fan-chart g:focus-visible{outline:3px solid #a66509}
+.legend,.mark-controls,.alternatives {display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;font:600 13px/1.4 system-ui}
+.legend {justify-content:center;margin:.4rem 0 1.2rem}
+.legend span::before {content:"";display:inline-block;width:.8rem;height:.8rem;margin-right:.4em;vertical-align:-.08em;border-radius:50%;background:#e9eee7;border:1px solid #52584940}
+.legend .ok::before{background:#bcdccc}.legend .work::before{background:#f1dfb3}.legend .alt::before{background:#eed8d0}
+.edge-info {padding:.8rem 0 0;border-top:1px solid #d4ddd1;overflow-wrap:anywhere}
+.edge-info strong {font-size:1.45rem}
+.edge-info p {margin:.45rem 0}
+.alternatives button,.mark-controls button,#fan .plain {background:transparent;color:#1d5443;border:1px solid #79968b;margin:0}
+#fan .plain {margin-top:1rem}
+.alternatives button[aria-pressed="true"],.mark-controls button[aria-pressed="true"] {background:#204e40;color:white}
+a.proof {display:inline-block;margin:.2rem .25rem .2rem .45rem;padding:.16rem .54rem;border-radius:.25rem;background:#f7e5b8;color:#654110;font:600 14px/1.5 system-ui}
+.scan {margin:1rem 0;padding:0}
+.scan-view a {display:block;position:relative;width:fit-content;max-width:100%;margin:auto}
+.scan-view img {border:0}
+.region {position:absolute;pointer-events:none;border-radius:3px;scroll-margin-top:20vh}
+.region.lit {box-shadow:0 0 0 2px #c67706;background:#ffd43f66;mix-blend-mode:multiply}
+.mark-controls {margin:.85rem 0;gap:.5rem}
+.scan figcaption {font:15px/1.5 system-ui;color:#354f41}
+@media print {#fan,.mark-controls,.proof {display:none!important}}
+
+.closeup {position:relative;overflow:hidden;margin:.6rem 0;border-radius:5px;background:#fff}
+.closeup img {position:absolute;max-width:none;border:0}
+@media (max-width: 32rem) {
+  #fan {margin-inline:-.55rem}
+  .legend {display:grid;grid-template-columns:auto auto;gap:.4rem .7rem;font-size:12px}
+  .alternatives,.mark-controls {gap:.5rem}
+  .alternatives button,.mark-controls button {min-height:2.65rem}
+}

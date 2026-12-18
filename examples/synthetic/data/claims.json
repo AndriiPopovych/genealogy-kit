@@ -117,5 +117,55 @@
       "precision": "approximate",
       "calendar": "unknown"
     }
+  },
+  {
+    "id": "C8",
+    "source_id": "S6",
+    "subject_person_ids": [
+      "P1",
+      "P3"
+    ],
+    "text_as_written": "Умовне-Лазурне, двір 8. Мавра Прикладна народила сина Тихона. Батька не зазначено.",
+    "statement_kind": "source_statement",
+    "normalized_statement": "Умовне-Лазурне, двір 8. Мавра Прикладна народила сина Тихона. Батька не зазначено.",
+    "locator": "L01",
+    "reading_confidence": {
+      "level": "high",
+      "reason": "Чіткий друкований навчальний текст"
+    }
+  },
+  {
+    "id": "C9",
+    "source_id": "S6",
+    "subject_person_ids": [
+      "P3",
+      "P8",
+      "P9"
+    ],
+    "text_as_written": "У тому самому дворі записані рідні батьки Маври Прикладної — Лука Прикладний і Ярина Ясна.",
+    "statement_kind": "source_statement",
+    "normalized_statement": "У тому самому дворі записані рідні батьки Маври Прикладної — Лука Прикладний і Ярина Ясна.",
+    "locator": "L02",
+    "reading_confidence": {
+      "level": "high",
+      "reason": "Чіткий друкований навчальний текст"
+    }
+  },
+  {
+    "id": "C10",
+    "source_id": "S6",
+    "subject_person_ids": [
+      "P2",
+      "P6",
+      "P7"
+    ],
+    "text_as_written": "Умовне-Лазурне, двір 12. Северин Навчальний записаний рідним сином Данила Навчального й Олени Тихої.",
+    "statement_kind": "source_statement",
+    "normalized_statement": "Умовне-Лазурне, двір 12. Северин Навчальний записаний рідним сином Данила Навчального й Олени Тихої.",
+    "locator": "L03",
+    "reading_confidence": {
+      "level": "high",
+      "reason": "Чіткий друкований навчальний текст"
+    }
   }
 ]

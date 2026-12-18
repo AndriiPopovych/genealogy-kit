@@ -221,6 +221,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     """Створює три формати. include_tree збережено для викликів попередніх версій."""
     # Залежність необов’язкова для решти комплекту.
     from family_tree import Tree
+    from family_interactive import fan_data, image_regions
     from family_html import render_html, paragraph_html
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
@@ -294,6 +295,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         refs.add(('L', edge['id']))
         refs.update(('P', person) for person in edge['person_ids'])
         claim_ids.update(edge['claim_ids'])
+    fan = fan_data(plan, indexes, links, STATUS, LEVELS, NATURES)
     milestones = plan.get('life_events', [])
     for event in milestones:
         claim = indexes['C'][event['claim_id']]
@@ -334,6 +336,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     claim_anchors = {ident: 'claim' + str(n) for n, ident in enumerate(sorted(claim_ids))}
     link_anchors = {ident: 'link' + str(n) for n, (kind, ident) in enumerate(sorted(refs)) if kind == 'L'}
     prepared = {}
+    regions = {}
     assets = {}
     def asset(path):
         suffix = path.suffix.lower()
@@ -400,7 +403,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                 raise ValueError('Для кожного зображеного запису потрібна дослівна транскрипція: ' + value)
             review = figure.get('entry_review') or {}
             locator = figure.get('locator', '')
-            if plan_version >= 2:
+            if plan_version >= 2 or figure.get('regions') or figure.get('detail_claim_id'):
                 if (review.get('complete') is not True or not locator.strip() or
                         not all(review.get(key, '').strip() for key in ('by', 'date', 'scope'))):
                     raise ValueError('Для зображення потрібні локатор і перевірка повноти entry_review complete/by/date/scope: ' + value)
@@ -408,6 +411,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                     raise ValueError('Дата перевірки зображення має бути YYYY-MM-DD: ' + value)
                 if not exact_url and not figure.get('no_viewer_reason', '').strip():
                     raise ValueError('Потрібен точний URL кадру або причина його відсутності: ' + value)
+            regions[ident, path] = image_regions(figure, path, detail_path)
             images.append((path, detail_path, figure, exact_url, review))
         prepared[ident] = (viewer_url, source_url, images, item, document_target)
 
@@ -473,8 +477,13 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         claims = dict.fromkeys(section.get('claim_ids', []))
         for ident in section.get('link_ids', []):
             claims.update(dict.fromkeys(indexes['L'][ident]['claim_ids']))
-        for markup in dict.fromkeys(evidence_markup(ident) for ident in claims):
-            story.append(Paragraph(markup, styles['small']))
+        groups = defaultdict(list)
+        for ident in claims:
+            groups[evidence_markup(ident)].append(ident)
+        for markup, ids in groups.items():
+            paragraph = Paragraph(markup, styles['small'])
+            paragraph.proof_ids = ids
+            story.append(paragraph)
 
     events = defaultdict(list)
     dated_marriages = set()
@@ -603,6 +612,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             limit -= detail.drawHeight
             detail_block = [detail, para(figure['detail_caption'], 'small')]
         pic = Image(str(path))
+        pic.regions = regions[ident, path]
         factor = min(content_width / pic.imageWidth, limit / pic.imageHeight, 1)
         pic.drawWidth, pic.drawHeight = pic.imageWidth * factor, pic.imageHeight * factor
         loc = str(figure.get('locator') or indexes['S'][ident]['locator'])
@@ -677,6 +687,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         story.append(Paragraph('Джерело: ' + internal_link(claim['source_id'], anchors) +
                                ' · ' + escape(str(claim['locator'])), styles['small']))
         story.append(Paragraph(evidence_markup(ident), styles['small']))
+        story[-1].proof_ids = [ident]
         add('Прочитання — ' + assessment(claim['reading_confidence']), 'small')
         if ident in quotes:
             add('«' + quotes[ident] + '»')
@@ -739,7 +750,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             evidence = ''.join('<p>' + paragraph_html(escape(indexes['C'][cid]['normalized_statement']) +
                                ' · ' + evidence_markup(cid)) + '</p>' for cid in edge['claim_ids'])
             hypotheses.append((edge, question['question'], question['for'] + ' ' + question['against'], evidence))
-        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets, hypotheses)
+        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets,
+                    hypotheses, fan, indexes['C'], claim_anchors, link_anchors)
         tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'], plan.get('subtitle'))
         panels = list(tree_panels(plan['root_person_id'], links))
         if len(panels) > 1:

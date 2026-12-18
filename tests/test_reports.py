@@ -25,6 +25,9 @@ class MetricsTests(unittest.TestCase):
 
     def test_working_bridge_and_candidate_are_not_supported_ancestors(self):
         rows = self.rows
+        # Для перевірки одного переходу зберігаємо початкову групу з п’яти осіб.
+        rows['people'] = rows['people'][:5]
+        rows['links'] = rows['links'][:2]
         rows['links'][0]['relationship_nature'] = 'biological'
         result = metrics(*(rows[k] for k in ('people', 'links', 'sources', 'searches')), 'P1')
         self.assertEqual(result['people_cards'], 5)
@@ -204,7 +207,8 @@ class PDFTests(unittest.TestCase):
         links = load(self.root)['links']
         people = load(self.root)['people']
         pairs = [('P1', 'P2'), ('P1', 'P3'), ('P2', 'P4'), ('P3', 'P4'), ('P4', 'P5')]
-        for n in range(6, 20):
+        pairs.extend(('P1', person['id']) for person in people[5:])
+        for n in range(len(people)+1, 20):
             pid = 'P' + str(n)
             people.append(dict(id=pid, display_name='Навчальна особа ' + str(n), living_status='unknown'))
             pairs.append(('P1', pid))
@@ -234,7 +238,7 @@ class PDFTests(unittest.TestCase):
 
     def test_all_relationship_natures_visible_with_older_line(self):
         from pypdf import PdfReader
-        links = load(self.root)['links']
+        links = load(self.root)['links'][:2]
         original = copy.deepcopy(links[0])
         older = dict(original, id='L3', status='supported', relationship_nature='biological',
                      person_ids=['P2', 'P3'], roles={'child': 'P2', 'parent': 'P3'})
@@ -332,7 +336,7 @@ class PDFTests(unittest.TestCase):
     def test_cli_exports_one_sheet_tree_and_keeps_all_generations(self):
         from pypdf import PdfReader
 
-        links = load(self.root)['links']
+        links = load(self.root)['links'][:2]
         accepted = links[0]
         for index, (child, parent) in enumerate([('P2', 'P3'), ('P3', 'P4')], 3):
             links.append(dict(accepted, id=f'L{index}', person_ids=[child, parent],

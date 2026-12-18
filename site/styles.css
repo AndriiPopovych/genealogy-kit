@@ -74,10 +74,15 @@ figcaption { border-top: 1px solid var(--line); padding-top: .7rem; }
 .story-copy p + p { margin-top: .85rem; }
 .signature { font-size: .95rem; color: #d1e3bc; }
 
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; margin: 2rem 0; padding-left: 1.45rem; }
-.steps li { padding: .8rem .45rem 0 0; border-top: 1px solid var(--line); }
-.steps li::marker { font-weight: 750; color: var(--green); }
-.steps p { margin: .6rem 0 .9rem; }
+.actions { align-items: center; }
+.manual summary { cursor: pointer; font-weight: 650; color: var(--green-dark); }
+.manual p { margin-top: .6rem; }
+.manual blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--line); }
+.install { max-width: 48rem; overflow-wrap: anywhere; }
+.install h1 { font-size: clamp(2.6rem,7vw,4.5rem); margin-top: 2rem; }
+.install h2 { font-size: 2rem; margin-top: 2rem; }
+.install p,.install pre { margin: 1rem 0; }
+.install pre { padding: 1rem; white-space: pre-wrap; background: white; }
 .start-prompt { display: flex; align-items: start; justify-content: space-between; gap: 1rem 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .45rem; background: #fffdf9; }
 .start-prompt div { flex-shrink: 0; max-width: 16rem; }
 #copy-status:not(:empty) { font-size: .9rem; margin-top: .45rem; }
@@ -96,7 +101,6 @@ figcaption { border-top: 1px solid var(--line); padding-top: .7rem; }
   .hero, .story-grid, .report-grid, .feedback-grid, .questions { grid-template-columns: 1fr; }
   .tree-card { width: min(100%, 26rem); transform: none; }
   .hero { gap: 2.25rem; }
-  .steps { grid-template-columns: 1fr; gap: 1.25rem; }
   .start-prompt { flex-wrap: wrap; }
 }
 @media (max-width: 27rem) {

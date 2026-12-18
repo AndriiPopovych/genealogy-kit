@@ -1,4 +1,6 @@
 """Локальний HTML із тих самих блоків, з яких зверстано PDF."""
+import json
+from collections import defaultdict
 from html import escape
 from pathlib import Path
 from xml.etree import ElementTree
@@ -18,16 +20,64 @@ def paragraph_html(markup):
     return ElementTree.tostring(root, encoding='unicode', method='html')
 
 
-def render_html(path, plan, story, overview, tree, assets, hypotheses):
+def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, claims, claim_anchors, link_anchors):
+    marks = defaultdict(list)
+    figures = {}
+
+    def collect(block):
+        if isinstance(block, KeepTogether):
+            for child in block._content:
+                collect(child)
+        if isinstance(block, Image) and getattr(block, 'regions', None):
+            items = []
+            for cid, box in block.regions:
+                anchor = f"mark-{len(figures)}-{len(items)}"
+                marks[cid].append(anchor)
+                items.append((anchor, cid, box))
+            figures[block] = items
+
+    for block in story:
+        collect(block)
+
+    def proof_links(ids):
+        return ' '.join(f'<a class="proof" href="#{anchor}">Показати на скані · {escape(cid)}'
+                        + (f' ({n})' if len(marks[cid]) > 1 else '') + '</a>'
+                        for cid in ids for n, anchor in enumerate(marks[cid], 1))
+
+    def scan(block):
+        src = assets[Path(block.filename)]
+        image = f'<img alt="Повний фрагмент документа, транскрипція нижче" src="{src}">'
+        if block not in figures:
+            return f'<a href="{src}">{image}</a>'
+        boxes, buttons = [], []
+        ids = [cid for _, cid, _ in figures[block]]
+        for index, (anchor, cid, (x, y, right, bottom)) in enumerate(figures[block]):
+            part = f' ({ids[:index+1].count(cid)}/{ids.count(cid)})' if ids.count(cid) > 1 else ''
+            style = f'left:{100*x}%;top:{100*y}%;width:{100*(right-x)}%;height:{100*(bottom-y)}%'
+            boxes.append(f'<span class="region" id="{anchor}" style="{style}" aria-hidden="true"></span>')
+            buttons.append(f'<button type="button" data-mark="{anchor}" aria-pressed="false">'
+                           f'{escape(cid)} · {escape(claims[cid]["locator"])}{part}</button>')
+        return ('<figure class="scan"><div class="scan-view"><a href="' + src + '">' + image +
+                ''.join(boxes) + '</a></div><div class="closeup" hidden aria-hidden="true"></div>'
+                '<div class="mark-controls">' + ''.join(buttons) +
+                '<button type="button" data-mark="" aria-pressed="true">Без позначок</button></div>'
+                '<figcaption aria-live="polite">Виберіть запис, щоб побачити його на скані.</figcaption></figure>')
+
+    fan['claims'] = {cid: dict(text=claims[cid]['normalized_statement'], source=claims[cid]['source_id'],
+                               anchor=anchor, marks=marks[cid]) for cid, anchor in claim_anchors.items()}
+    fan['links'] = link_anchors
+
     def render(block):
         if block is overview:
-            return '<button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0">' + tree.svg() + '</div>'
+            return ('<section id="fan" hidden></section>'
+                    '<button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0">' + tree.svg() + '</div>')
         if isinstance(block, Paragraph):
             style = block.style.name
             tag = {'masthead':'h1', 'title':'h1', 'h1':'h2', 'h2':'h3'}.get(style, 'p')
-            return f'<{tag} class="{style}">' + paragraph_html(block.text) + f'</{tag}>'
+            return (f'<{tag} class="{style}">' + paragraph_html(block.text)
+                    + proof_links(getattr(block, 'proof_ids', [])) + f'</{tag}>')
         if isinstance(block, Image):
-            return '<a href="' + assets[Path(block.filename)] + '"><img alt="Повний фрагмент документа, транскрипція нижче" src="' + assets[Path(block.filename)] + '"></a>'
+            return scan(block)
         if isinstance(block, KeepTogether):
             return '<div class="group">' + ''.join(render(item) for item in block._content) + '</div>'
         if isinstance(block, Table):
@@ -43,7 +93,7 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
         options = ''.join('<option>' + label + '</option>' for label in (
             'Приймаю як робочу версію', 'Не приймаю цю версію', 'Потрібно більше відомостей'))
         cards.append(f'<fieldset data-link="{item}"><legend>{escape(question)}</legend><p>{escape(explanation)}</p>'
-                     + citations + '<label>Як пропонуєте продовжити?<select><option value="">Оберіть відповідь</option>'
+                     + citations + proof_links(link['claim_ids']) + '<label>Як пропонуєте продовжити?<select><option value="">Оберіть відповідь</option>'
                      + options + '</select></label><label>Що вплинуло на ваш вибір? <small>(за бажанням)</small>'
                      + '<textarea rows="2" placeholder="Наприклад, у родині пам’ятають інше ім’я"></textarea></label></fieldset>')
     form = ''
@@ -56,7 +106,12 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses):
                 'Відповіді залишаються на цій сторінці до її закриття або оновлення.</p>'
                 + ''.join(cards) + '<label>Текст для агента<textarea id="handoff" readonly rows="7"></textarea></label>'
                 '<button type="button" id="copy" disabled>Скопіювати відповіді</button> <span role="status" id="feedback"></span></section>')
-    template = (Path(__file__).resolve().parents[1] / 'templates/family_edition.html').read_text(encoding='utf-8')
+    templates = Path(__file__).resolve().parents[1] / 'templates'
+    template = (templates / 'family_edition.html').read_text(encoding='utf-8')
+    # JSON у неактивному блоці. Навіть імена із закривальним тегом лишаються даними.
+    payload = json.dumps(fan, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
     from string import Template
     path.write_text(Template(template).substitute(title=escape(plan['title']), snapshot=escape(plan['snapshot_at']),
-                    body=body, form=form, choices_nav='<a href="#choices">Робочі версії</a>' if cards else ''), encoding='utf-8')
+                    interactive=(templates / 'family_interactive.js').read_text(encoding='utf-8'),
+                    interactive_style=(templates / 'family_interactive.css').read_text(encoding='utf-8'),
+                    fan_data=payload, body=body, form=form, choices_nav='<a href="#choices">Робочі версії</a>' if cards else ''), encoding='utf-8')
