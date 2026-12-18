@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Родина Навчальних</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:#f7f5ee;color:#243a32;font:17px/1.6 Georgia,serif}main,nav{max-width:54rem;margin:auto;padding:1.6rem clamp(1rem,5vw,4rem)}nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;border-bottom:1px solid #b9c9bd;font:600 15px/1.6 system-ui;color:#25634e}
+header{background:#214e42;color:white;padding:clamp(1.2rem,4vw,2.4rem);margin:1rem 0 1.6rem}header h1{margin:.2em 0}.mastmeta{font:14px/1.4 system-ui;color:#e2efe7}h1,h2,h3,legend{line-height:1.18;text-wrap:balance}h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:.65em 0 .25em}h2{margin:1.75em 0 .55em;font-size:1.9rem;color:#155743}h3,legend{font-size:1.22rem;margin:1.2em 0 .4em}p{margin:.6em 0}.lead{font-size:1.22rem}.small,.caption,small{font:14px/1.5 system-ui;color:#455b50}.caption{font-weight:650}a{color:#166452;text-underline-offset:.17em;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.35rem;margin:1rem 0}.metrics>div{background:#e7efe8;padding:1rem}.tile_value{font:700 2rem/1 system-ui;margin:0}.map{overflow:auto;background:white;border:1px solid #d7dfd4;padding:.8rem}.map svg{display:block;width:100%;height:auto}.map.zoom svg{width:var(--map-width);min-width:100%}img{max-width:100%;height:auto;display:block;border:1px solid #cdd6ca}.group:has(img){margin:1.25rem 0}.group{overflow-wrap:anywhere}fieldset,section{margin:1.5rem 0}fieldset{border:1px solid #a8b8a9;border-radius:.4rem;padding:1rem}legend{padding:0 .4rem;font-weight:bold}label{display:block;margin:.8rem 0;font:600 15px/1.5 system-ui}textarea,select,button{font:inherit}textarea,select{display:block;width:100%;max-width:100%;margin-top:.3rem;padding:.55rem;border:1px solid #899e90;border-radius:.25rem;background:white;color:#243a32}button{padding:.45rem .85rem;background:#235f4e;color:white;border:0;border-radius:.3rem;cursor:pointer;margin:.45rem 0}button:disabled{opacity:.55}a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a66509;outline-offset:2px}
+@media print{nav,button,#choices{display:none}.map.zoom svg{width:100%}body{background:white}h2,h3{break-after:avoid}}
+#fan {padding:clamp(.8rem,3vw,1.55rem);background:#fffdf8;border:1px solid #cbd6c9;border-radius:12px}
+#fan h3 {margin:0;font-size:1.65rem;color:#174f3c}
+#fan h4 {margin:1.3rem 0 .6rem;font-size:1.15rem}
+.fan-chart svg {display:block;width:100%;max-height:25rem}
+.fan-chart text {text-anchor:middle;pointer-events:none}
+.fan-chart g {cursor:pointer}
+.fan-chart g path {stroke:#fffdf8;stroke-width:2.5}
+.fan-chart g [stroke-dasharray="6 4"] {stroke:#856731}
+.fan-chart g:hover path,.fan-chart g:focus-visible path,.fan-chart g[aria-pressed="true"] path {stroke:#234e42;stroke-width:4}
+.fan-chart g:focus-visible{outline:3px solid #a66509}
+.legend,.mark-controls,.alternatives {display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;font:600 13px/1.4 system-ui}
+.legend {justify-content:center;margin:.4rem 0 1.2rem}
+.legend span::before {content:"";display:inline-block;width:.8rem;height:.8rem;margin-right:.4em;vertical-align:-.08em;border-radius:50%;background:#e9eee7;border:1px solid #52584940}
+.legend .ok::before{background:#bcdccc}.legend .work::before{background:#f1dfb3}.legend .alt::before{background:#eed8d0}
+.edge-info {padding:.8rem 0 0;border-top:1px solid #d4ddd1;overflow-wrap:anywhere}
+.edge-info strong {font-size:1.45rem}
+.edge-info p {margin:.45rem 0}
+.alternatives button,.mark-controls button,#fan .plain {background:transparent;color:#1d5443;border:1px solid #79968b;margin:0}
+#fan .plain {margin-top:1rem}
+.alternatives button[aria-pressed="true"],.mark-controls button[aria-pressed="true"] {background:#204e40;color:white}
+a.proof {display:inline-block;margin:.2rem .25rem .2rem .45rem;padding:.16rem .54rem;border-radius:.25rem;background:#f7e5b8;color:#654110;font:600 14px/1.5 system-ui}
+.scan {margin:1rem 0;padding:0}
+.scan-view a {display:block;position:relative;width:fit-content;max-width:100%;margin:auto}
+.scan-view img {border:0}
+.region {position:absolute;pointer-events:none;border-radius:3px;scroll-margin-top:20vh}
+.region.lit {box-shadow:0 0 0 2px #c67706;background:#ffd43f66;mix-blend-mode:multiply}
+.mark-controls {margin:.85rem 0;gap:.5rem}
+.scan figcaption {font:15px/1.5 system-ui;color:#354f41}
+@media print {#fan,.mark-controls,.proof {display:none!important}}
+
+.closeup {position:relative;overflow:hidden;margin:.6rem 0;border-radius:5px;background:#fff}
+.closeup img {position:absolute;max-width:none;border:0}
+@media (max-width: 32rem) {
+  #fan {margin-inline:-.55rem}
+  .legend {display:grid;grid-template-columns:auto auto;gap:.4rem .7rem;font-size:12px}
+  .alternatives,.mark-controls {gap:.5rem}
+  .alternatives button,.mark-controls button {min-height:2.65rem}
+}
+
+</style></head><body><nav aria-label="Матеріали дослідження"><a href="report.pdf">Звіт у PDF</a><a href="tree.pdf">Велике дерево у PDF</a><a href="#fan" id="fan-nav" hidden>Віялове дерево</a><a href="#choices">Робочі версії</a></nav><main data-snapshot="2026-12-18"><header><p class="mastmeta"><span>РОДИННЕ ДОСЛІДЖЕННЯ</span></p><h1 class="masthead"><span>Родина Навчальних</span></h1><p class="mastmeta"><span>Синтетичний приклад</span></p><p class="mastmeta"><span>2026-12-18 · Тихон Навчальний</span></p></header><p class="lead"><span>Два записи називають Тихонову матір Маврою, а про батька розповідають різне. Родинний переказ і один акт називають Северина, другий акт — Семена. На дереві видно робочий зв’язок із Северином. Природа зв’язку лишається відкритою. Усі люди й документи цього прикладу вигадані.</span></p><p class="small"><span><a href="#source0">Синтетичний testimony.txt · L01–L02</a></span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-0">Показати на скані · C2</a></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-0">Показати на скані · C3</a></p><h3 class="h2"><span>Що змінилося</span></h3><p class="body"><span>Додано вигаданий запис про два двори. Він уточнює материнську лінію та дає робочу версію про батьків Северина.</span></p><p class="small"><span><a href="#overview">Родинне дерево</a> · <a href="#stories">Історії родини</a> · <a href="#evidence">Твердження й докази</a> · <a href="#archive">Архівний додаток</a> · <a href="#scope">Наступні кроки</a></span></p><h2 class="h1"><span>Дослідження в цифрах</span></h2><div class="metrics"><div><p class="tile_value"><span>3</span></p><p class="small"><span>Предків у встановлених і робочих лініях</span></p></div><div><p class="tile_value"><span>3</span></p><p class="small"><span>Із них мають добре обґрунтований шлях до родини</span></p></div><div><p class="tile_value"><span>3</span></p><p class="small"><span>Поколінь, включно з початковою особою</span></p></div><div><p class="tile_value"><span>1</span></p><p class="small"><span>Кадрів із зафіксованим оглядом</span></p></div><div><p class="tile_value"><span>—</span></p><p class="small"><span>Кадрів прочитано повністю</span></p></div><div><p class="tile_value"><span>6</span></p><p class="small"><span>Джерел у дослідженні</span></p></div></div><p class="small"><span>Біологічні лінії: 3 осіб. Лише через усиновлення: 0. Лише в контекстній схемі: 3.</span></p><p class="small"><span>Глибина в переходах від початкової особи: 2 із робочими, 2 лише з добре обґрунтованими.</span></p><p class="small"><span>Візуально переглянуто: кадри 1.</span></p><p class="small"><span>Повністю звірено візуально: обсяг не встановлено.</span></p><p class="small"><span>Автоматичне розпізнавання (OCR): обсяг не встановлено.</span></p><p class="small"><span>Архівних справ із зафіксованим оглядом · обсяг не встановлено</span></p><p class="small"><span>Архівних справ із підтвердженим повним завантаженням · обсяг не встановлено</span></p><p class="small"><span>Лише однозначно зафіксоване покриття. Різні одиниці, візуальний огляд і OCR обліковуються окремо. Огляд окремих полів не означає повного прочитання.</span></p><p class="small"><span>Не включено до підрахунку покриття: 2 записів пошуку. Причини наведено в розділі про межі дослідження.</span></p><h2 class="h1"><span><a id="overview"></a>Родинне дерево</span></h2><p class="body"><span>Почніть зліва й простежте лінії до старших поколінь. Пунктир веде до людини, чий зв’язок із родиною ще перевіряємо. Окремий PDF дозволяє збільшити кожну картку.</span></p><section id="fan" hidden></section><button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 408" role="group" aria-label="Родинне дерево"><polyline points="252,216.5 324,58.5" fill="none" stroke="#577668" stroke-dasharray="4 3"/><polyline points="252,246.5 324,222.5" fill="none" stroke="#577668"/><polyline points="572,126.5 644,22.0" fill="none" stroke="#577668" stroke-dasharray="4 3"/><polyline points="572,156.5 644,126.0" fill="none" stroke="#577668" stroke-dasharray="4 3"/><polyline points="572,290.5 644,230.0" fill="none" stroke="#577668"/><polyline points="572,335.5 644,334.0" fill="none" stroke="#577668"/><rect x="4" y="114.5" width="248" height="179" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="16" y="142.5" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Тихон Навчальний</text><text x="16" y="157.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 0 · P1</text><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png"><text x="16" y="173.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#126b69">Народження · близько 1903, за віком у</text></a><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png"><text x="16" y="189.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#126b69">записі</text></a><text x="16" y="205.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><text x="16" y="220.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#764e14">L1 · Северин Навчальний · Робочий зв’язок</text><text x="16" y="235.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Природу не встановлено · впевненість середня</text><text x="16" y="250.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#355c4e">L10 · Мавра Прикладна · Добре</text><text x="16" y="265.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#355c4e">обґрунтовано</text><text x="16" y="280.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Біологічний · впевненість висока</text><rect x="324" y="40.5" width="248" height="148" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="336" y="68.5" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Северин Навчальний</text><text x="336" y="83.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 1 · P2</text><text x="336" y="99.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="336" y="115.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><text x="336" y="130.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#764e14">L11 · Данило Навчальний · Робочий зв’язок</text><text x="336" y="145.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Біологічний · впевненість середня</text><text x="336" y="160.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#764e14">L12 · Олена Тиха · Робочий зв’язок</text><text x="336" y="175.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Біологічний · впевненість середня</text><rect x="324" y="204.5" width="248" height="163" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="336" y="232.5" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Мавра Прикладна</text><text x="336" y="247.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 1 · P3</text><text x="336" y="263.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="336" y="279.5" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><text x="336" y="294.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#355c4e">L13 · Лука Прикладний · Добре</text><text x="336" y="309.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#355c4e">обґрунтовано</text><text x="336" y="324.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Біологічний · впевненість висока</text><text x="336" y="339.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#355c4e">L14 · Ярина Ясна · Добре обґрунтовано</text><text x="336" y="354.5" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Біологічний · впевненість висока</text><rect x="644" y="4.0" width="248" height="88" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="656" y="32.0" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Данило Навчальний</text><text x="656" y="47.0" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 2 · P6</text><text x="656" y="63.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="656" y="79.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><rect x="644" y="108.0" width="248" height="88" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="656" y="136.0" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Олена Тиха</text><text x="656" y="151.0" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 2 · P7</text><text x="656" y="167.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="656" y="183.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><rect x="644" y="212.0" width="248" height="88" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="656" y="240.0" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Лука Прикладний</text><text x="656" y="255.0" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 2 · P8</text><text x="656" y="271.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="656" y="287.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text><rect x="644" y="316.0" width="248" height="88" rx="5" fill="#f2f6f2" stroke="#709186"/><text x="656" y="344.0" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#173d35">Ярина Ясна</text><text x="656" y="359.0" font-family="Arial,sans-serif" font-size="10" font-weight="400" fill="#344943">Покоління 2 · P9</text><text x="656" y="375.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Народження · дата невідома</text><text x="656" y="391.0" font-family="Arial,sans-serif" font-size="11" font-weight="400" fill="#53675f">Смерть · дата невідома</text></svg></div><h2 class="h1"><span><a id="stories"></a>Історії родини</span></h2><h3 class="h2"><span>Кого акти назвали Тихоновим батьком</span></h3><p class="body"><span>За родинним переказом Тихон був сином Северина. У першому акті поруч із Тихоном і Маврою справді записано це ім’я. Другий акт знову називає Мавру матір’ю, але батьком записано Семена. Чи обидва записи стосуються тієї самої сім’ї? Поки це питання відкрите, старшу лінію можна перевіряти від Северина, зберігаючи Семена як альтернативу.</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-0">Показати на скані · C2</a></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-0">Показати на скані · C3</a></p><p class="small"><span><a href="#source0">Синтетичний testimony.txt · L01–L02</a></span></p><h3 class="h2"><span>Два двори в Умовному-Лазурному</span></h3><p class="body"><span>Тихона й Мавру записали у дворі 8. Там само жили її батьки Лука й Ярина. У дворі 12 знаходимо Северина, сина Данила та Олени. Чи був цей Северин батьком Тихона, ще належить з’ясувати.</span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L01</a></span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L02</a></span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L03</a></span></p><h3 class="h2"><span>Що ускладнило пошук</span></h3><p class="body"><span>Найбільша трудність — два різні імені батька. Обидва читаються чітко. Допомогти може продовження запису або акт, у якому названо всіх трьох членів родини.</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-0">Показати на скані · C2</a></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-0">Показати на скані · C3</a></p><div class="group"><h2 class="h1"><span>Родинне коло й приблизна дата</span></h2><p class="body"><span>Орест названий родичем без установленого ступеня. Його не включено до числа предків. Рік близько 1903 обчислено з віку, а не прочитано з акта народження.</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-1">Показати на скані · C5</a></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-1">Показати на скані · C7 (1)</a> <a class="proof" href="#mark-1-2">Показати на скані · C7 (2)</a></p><p class="caption"><span>Акт 1, рядки L01–L04 включно з макетом продовження</span></p><figure class="scan"><div class="scan-view"><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png"><img alt="Повний фрагмент документа, транскрипція нижче" src="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png"><span class="region" id="mark-0-0" style="left:25.357000000000003%;top:26.667%;width:9.999999999999998%;height:5.554999999999999%" aria-hidden="true"></span><span class="region" id="mark-0-1" style="left:8.643%;top:56.943999999999996%;width:48.35699999999999%;height:5.695000000000006%" aria-hidden="true"></span></a></div><div class="closeup" hidden aria-hidden="true"></div><div class="mark-controls"><button type="button" data-mark="mark-0-0" aria-pressed="false">C2 · акт 1, L01–L03</button><button type="button" data-mark="mark-0-1" aria-pressed="false">C5 · L04</button><button type="button" data-mark="" aria-pressed="true">Без позначок</button></div><figcaption aria-live="polite">Виберіть запис, щоб побачити його на скані.</figcaption></figure><p class="caption"><span>Транскрипція</span></p><p class="small"><span>L01 Акт 1. Тихон, син Северина та Маври.<br>Місце: Умовне-Лазурне.<br>L02 Продовження на наступній умовній сторінці.<br>L03 Северин є свідком запису. Рік події: 1901.<br>L04 Орест названий «родичем»; ступінь не зазначено.</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Відкрити оригінал · Акт 1, рядки L01–L04 включно з макетом продовження</a></span></p></div><div class="group"><p class="caption"><span>Акт 2, рядки L01–L02</span></p><figure class="scan"><div class="scan-view"><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png"><img alt="Повний фрагмент документа, транскрипція нижче" src="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png"><span class="region" id="mark-1-0" style="left:42.214%;top:26.667%;width:8.715%;height:5.554999999999999%" aria-hidden="true"></span><span class="region" id="mark-1-1" style="left:22.5%;top:41.806%;width:19.857%;height:5.554999999999999%" aria-hidden="true"></span><span class="region" id="mark-1-2" style="left:20.071%;top:49.583%;width:5.714999999999998%;height:5.417000000000005%" aria-hidden="true"></span></a></div><div class="closeup" hidden aria-hidden="true"></div><div class="mark-controls"><button type="button" data-mark="mark-1-0" aria-pressed="false">C3 · акт 2, L01–L02</button><button type="button" data-mark="mark-1-1" aria-pressed="false">C7 · L02 (1/2)</button><button type="button" data-mark="mark-1-2" aria-pressed="false">C7 · L02 (2/2)</button><button type="button" data-mark="" aria-pressed="true">Без позначок</button></div><figcaption aria-live="polite">Виберіть запис, щоб побачити його на скані.</figcaption></figure><p class="caption"><span>Транскрипція</span></p><p class="small"><span>L01 У записі 2 батьком Тихона названо Семена.<br>Місце: Умовне-Лазурне.<br>L02 Матір: Мавра. Вік Тихона: 30 років.<br>Рік запису: 1933.</span></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Відкрити оригінал · Акт 2, рядки L01–L02</a></span></p></div><h3 class="h2"><span>Які огляди враховано лише частково</span></h3><p class="small"><span>SEARCH1 — є прогалини; їх межі потрібно звірити перед підрахунком</span></p><p class="small"><span>SEARCH2 — є прогалини; їх межі потрібно звірити перед підрахунком</span></p><h2 class="h1"><span><a id="evidence"></a>Твердження й докази</span></h2><h3 class="h2"><span>Рішення щодо зв’язків</span></h3><h3 class="h2"><span><a id="link8"></a>L1 Тихон Навчальний → Северин Навчальний</span></h3><p class="small"><span>Робочий зв’язок</span></p><p class="small"><span>Природа зв’язку: Природу не встановлено</span></p><p class="small"><span>Контекстний перехід: цей шлях не збільшує число предків або глибину родоводу.</span></p><p class="body"><span>Робоча перевага акта A з повним продовженням; не механічна кількість документів</span></p><p class="small"><span>Тотожність — середня: Місце, мати й дитина збігаються; тезка не виключений</span></p><p class="small"><span>Спорідненість — середня: Акт A та переказ; акт B суперечить імені батька</span></p><p class="body"><span>Суперечності: C3: Семен замість Северина</span></p><p class="small"><span>Межі альтернатив: Перевірено лише два вигадані акти; інша сім’я можлива</span></p><p class="small"><span>Переглянути рішення, якщо: Знайдеться інший акт або буде спростовано тотожність</span></p><p class="small"><span>Твердження: <a href="#claim0">C1</a>, <a href="#claim2">C2</a>, <a href="#claim3">C3</a></span></p><h3 class="h2"><span><a id="link9"></a>L10 Тихон Навчальний → Мавра Прикладна</span></h3><p class="small"><span>Добре обґрунтовано</span></p><p class="small"><span>Природа зв’язку: Біологічний</span></p><p class="body"><span>У витягу прямо названо спорідненість. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Тотожність — висока: Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Спорідненість — висока: Пряме формулювання про народження або рідних батьків. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="body"><span>Суперечності: Суперечність про ім’я батька Тихона не стосується імені матері.</span></p><p class="small"><span>Межі альтернатив: Порівняно імена в обох дворах. Тезок за межами витягу не виключено.</span></p><p class="small"><span>Переглянути рішення, якщо: Буде знайдено тезку або іншу версію батьківства в акті.</span></p><p class="small"><span>Твердження: <a href="#claim2">C2</a>, <a href="#claim3">C3</a>, <a href="#claim6">C8</a></span></p><h3 class="h2"><span><a id="link10"></a>L11 Северин Навчальний → Данило Навчальний</span></h3><p class="small"><span>Робочий зв’язок</span></p><p class="small"><span>Природа зв’язку: Біологічний</span></p><p class="small"><span>Контекстний перехід: цей шлях не збільшує число предків або глибину родоводу.</span></p><p class="body"><span>У витягу прямо названо спорідненість. Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Тотожність — середня: Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Спорідненість — середня: Пряме формулювання про народження або рідних батьків. Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Межі альтернатив: Порівняно імена в обох дворах. Тезок за межами витягу не виключено.</span></p><p class="small"><span>Переглянути рішення, якщо: Буде знайдено тезку або іншу версію батьківства в акті.</span></p><p class="small"><span>Твердження: <a href="#claim1">C10</a></span></p><h3 class="h2"><span><a id="link11"></a>L12 Северин Навчальний → Олена Тиха</span></h3><p class="small"><span>Робочий зв’язок</span></p><p class="small"><span>Природа зв’язку: Біологічний</span></p><p class="small"><span>Контекстний перехід: цей шлях не збільшує число предків або глибину родоводу.</span></p><p class="body"><span>У витягу прямо названо спорідненість. Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Тотожність — середня: Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Спорідненість — середня: Пряме формулювання про народження або рідних батьків. Ім’я, прізвище та село збігаються, але зв’язок дворів не показано.</span></p><p class="small"><span>Межі альтернатив: Порівняно імена в обох дворах. Тезок за межами витягу не виключено.</span></p><p class="small"><span>Переглянути рішення, якщо: Буде знайдено тезку або іншу версію батьківства в акті.</span></p><p class="small"><span>Твердження: <a href="#claim1">C10</a></span></p><h3 class="h2"><span><a id="link12"></a>L13 Мавра Прикладна → Лука Прикладний</span></h3><p class="small"><span>Добре обґрунтовано</span></p><p class="small"><span>Природа зв’язку: Біологічний</span></p><p class="body"><span>У витягу прямо названо спорідненість. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Тотожність — висока: Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Спорідненість — висока: Пряме формулювання про народження або рідних батьків. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Межі альтернатив: Порівняно імена в обох дворах. Тезок за межами витягу не виключено.</span></p><p class="small"><span>Переглянути рішення, якщо: Буде знайдено тезку або іншу версію батьківства в акті.</span></p><p class="small"><span>Твердження: <a href="#claim7">C9</a></span></p><h3 class="h2"><span><a id="link13"></a>L14 Мавра Прикладна → Ярина Ясна</span></h3><p class="small"><span>Добре обґрунтовано</span></p><p class="small"><span>Природа зв’язку: Біологічний</span></p><p class="body"><span>У витягу прямо названо спорідненість. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Тотожність — висока: Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Спорідненість — висока: Пряме формулювання про народження або рідних батьків. Двір, імена й місце узгоджуються у вигаданих записах. У витягу немає повних тезок.</span></p><p class="small"><span>Межі альтернатив: Порівняно імена в обох дворах. Тезок за межами витягу не виключено.</span></p><p class="small"><span>Переглянути рішення, якщо: Буде знайдено тезку або іншу версію батьківства в акті.</span></p><p class="small"><span>Твердження: <a href="#claim7">C9</a></span></p><h3 class="h2"><span><a id="link14"></a>L2 Тихон Навчальний · Орест Зразковий</span></h3><p class="small"><span>Кандидат</span></p><p class="small"><span>Тотожність — середня: Названі в одному синтетичному акті</span></p><p class="small"><span>Спорідненість — не визначено: Слово родич не визначає повнорідності</span></p><p class="small"><span>Твердження: <a href="#claim4">C5</a></span></p><h3 class="h2"><span>Твердження з джерел</span></h3><h3 class="h2"><span><a id="claim0"></a>C1 Оповідач переказує слова про Северина як батька Тихона.</span></h3><p class="small"><span>Джерело: <a href="#source0">S1</a> · L01–L02</span></p><p class="small"><span><a href="#source0">Синтетичний testimony.txt · L01–L02</a></span></p><p class="small"><span>Прочитання — висока: Ясний текст синтетичного матеріалу</span></p><h3 class="h2"><span><a id="claim1"></a>C10 Умовне-Лазурне, двір 12. Северин Навчальний записаний рідним сином Данила Навчального й Олени Тихої.</span></h3><p class="small"><span>Джерело: <a href="#source3">S6</a> · L03</span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L03</a></span></p><p class="small"><span>Прочитання — висока: Чіткий друкований навчальний текст</span></p><h3 class="h2"><span><a id="claim2"></a>C2 Умовний акт A називає Северина й Мавру батьками Тихона.</span></h3><p class="small"><span>Джерело: <a href="#source1">S2</a> · акт 1, L01–L03</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-0">Показати на скані · C2</a></p><p class="small"><span>Прочитання — висока: Ясний текст синтетичного матеріалу</span></p><p class="body"><span>«Тихон, син Северина та Маври, із селища Умовне-Лазурне.»</span></p><h3 class="h2"><span><a id="claim3"></a>C3 Умовний акт B називає Семена батьком Тихона.</span></h3><p class="small"><span>Джерело: <a href="#source2">S3</a> · акт 2, L01–L02</span></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-0">Показати на скані · C3</a></p><p class="small"><span>Прочитання — висока: Ясний текст синтетичного матеріалу</span></p><h3 class="h2"><span><a id="claim4"></a>C5 Орест названий родичем, ступінь невідомий.</span></h3><p class="small"><span>Джерело: <a href="#source1">S2</a> · L04</span></p><p class="small"><span><a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span><a class="proof" href="#mark-0-1">Показати на скані · C5</a></p><p class="small"><span>Прочитання — висока: Ясний текст синтетичного матеріалу</span></p><h3 class="h2"><span><a id="claim5"></a>C7 Оцінка народження близько 1903 з віку 30 у 1933.</span></h3><p class="small"><span>Джерело: <a href="#source2">S3</a> · L02</span></p><p class="small"><span><a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span><a class="proof" href="#mark-1-1">Показати на скані · C7 (1)</a> <a class="proof" href="#mark-1-2">Показати на скані · C7 (2)</a></p><p class="small"><span>Прочитання — висока: Ясний текст синтетичного матеріалу</span></p><p class="small"><span>Виведення: 1933 − 30; приблизно, день народження невідомий</span></p><h3 class="h2"><span><a id="claim6"></a>C8 Умовне-Лазурне, двір 8. Мавра Прикладна народила сина Тихона. Батька не зазначено.</span></h3><p class="small"><span>Джерело: <a href="#source3">S6</a> · L01</span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L01</a></span></p><p class="small"><span>Прочитання — висока: Чіткий друкований навчальний текст</span></p><h3 class="h2"><span><a id="claim7"></a>C9 У тому самому дворі записані рідні батьки Маври Прикладної — Лука Прикладний і Ярина Ясна.</span></h3><p class="small"><span>Джерело: <a href="#source3">S6</a> · L02</span></p><p class="small"><span><a href="#source3">Умовний запис про два двори · L02</a></span></p><p class="small"><span>Прочитання — висока: Чіткий друкований навчальний текст</span></p><h2 class="h1"><span><a id="archive"></a>Покажчик джерел</span></h2><div class="group"><h3 class="h2"><span><a id="source0"></a>S1 Синтетичний testimony.txt</span></h3><p class="small"><span>Родинне свідчення · transcripts/testimony.txt</span></p></div><div class="group"><h3 class="h2"><span><a id="source1"></a>S2 Синтетичний record-a.txt</span></h3><p class="small"><span>Оригінальний запис · transcripts/record-a.txt</span></p></div><div class="group"><h3 class="h2"><span><a id="source2"></a>S3 Синтетичний record-b.txt</span></h3><p class="small"><span>Оригінальний запис · transcripts/record-b.txt</span></p><p class="small"><span>Альтернативне ім’я батька; конфлікт не усунуто.</span></p></div><div class="group"><h3 class="h2"><span><a id="source3"></a>S6 Умовний запис про два двори</span></h3><p class="small"><span>Оригінальний запис · Рядки L01–L04</span></p><p class="small"><span>Вигаданий текстовий витяг. Окремого зображення немає.</span></p></div><h2 class="h1"><span><a id="scope"></a>Наступні кроки</span></h2><h3 class="h2"><span>Пошук триває</span></h3><p class="body"><span>Навчальний план передбачає перевірку пропущеного кадру 2 та зіставлення конфлікту C2/C3; доступні джерела не оголошені вичерпаними.</span></p><p class="body"><span>Далі: У сценарії прикладу отримати пропущене продовження, перш ніж розширювати пошук. Цей PDF сам не запускає пошук.</span></p><p class="body"><span>Умова повернення: Повернутися до робочої тотожності, якщо інший акт підтвердить альтернативного кандидата.</span></p><p class="small"><span><a href="https://rodovid.popovych.dev/">Дослідження підготовлено за допомогою genealogy-kit.</a> · <a href="https://rodovid.popovych.dev/#vidhuk">Залишити відгук</a></span></p><section id="choices"><h2>Яку версію перевіряти далі?</h2><p>Прочитайте, що збігається і що викликає сумнів. Відкрийте документи під питанням. Робочу версію можна використати для подальшого пошуку. Її ще можна переглянути.</p><p>Оберіть відповідь біля потрібних питань. Потім скопіюйте текст нижче й передайте агенту, який веде дослідження. Він звірить ваші відповіді з документами та пояснить рішення. Відповіді залишаються на цій сторінці до її закриття або оновлення.</p><fieldset data-link="L1"><legend>Чи варто далі шукати батька Тихона під іменем Северин?</legend><p>Ім’я Северин є і в першому записі, і в родинному переказі. Другий запис називає Семена. Поки невідомо, чи йдеться про ту саму сім’ю.</p><p><span>Оповідач переказує слова про Северина як батька Тихона. · <a href="#source0">Синтетичний testimony.txt · L01–L02</a></span></p><p><span>Умовний акт A називає Северина й Мавру батьками Тихона. · <a href="sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png">Синтетичний record-a.txt · Акт 1, рядки L01–L04 включно з макетом продовження</a></span></p><p><span>Умовний акт B називає Семена батьком Тихона. · <a href="sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png">Синтетичний record-b.txt · Акт 2, рядки L01–L02</a></span></p><a class="proof" href="#mark-0-0">Показати на скані · C2</a> <a class="proof" href="#mark-1-0">Показати на скані · C3</a><label>Як пропонуєте продовжити?<select><option value="">Оберіть відповідь</option><option>Приймаю як робочу версію</option><option>Не приймаю цю версію</option><option>Потрібно більше відомостей</option></select></label><label>Що вплинуло на ваш вибір? <small>(за бажанням)</small><textarea rows="2" placeholder="Наприклад, у родині пам’ятають інше ім’я"></textarea></label></fieldset><label>Текст для агента<textarea id="handoff" readonly rows="7"></textarea></label><button type="button" id="copy" disabled>Скопіювати відповіді</button> <span role="status" id="feedback"></span></section></main>
+<script>
+const scale = document.querySelector('#scale');
+scale.addEventListener('click', () => {
+  const map = document.querySelector('.map');
+  const zoom = map.classList.toggle('zoom');
+  map.style.setProperty('--map-width', Math.max(map.clientWidth * 1.8, map.querySelector('svg').viewBox.baseVal.width * 1.4) + 'px');
+  scale.setAttribute('aria-pressed', String(zoom));
+  scale.textContent = zoom ? 'Показати все дерево' : 'Збільшити дерево';
+});
+const choices = document.querySelector('#choices');
+if (choices) {
+  const output = choices.querySelector('#handoff');
+  const copy = choices.querySelector('#copy');
+  const feedback = choices.querySelector('#feedback');
+  function update() {
+    const answers = [];
+    for (const card of choices.querySelectorAll('fieldset')) {
+      const choice = card.querySelector('select').value;
+      if (!choice) continue;
+      const note = card.querySelector('textarea').value.trim();
+      answers.push(card.dataset.link + ' · ' + card.querySelector('legend').textContent + '\n' + choice + (note ? '\nМоє пояснення: ' + note : ''));
+    }
+    output.value = answers.length ? [document.title + ' · ' + document.querySelector('main').dataset.snapshot, ...answers, 'Прошу звірити ці версії з джерелами й пояснити подальший крок.'].join('\n\n') : '';
+    copy.disabled = !answers.length;
+    feedback.textContent = '';
+  }
+  choices.addEventListener('input', update);
+  choices.addEventListener('change', update);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      feedback.textContent = 'Відповіді скопійовано.';
+    } catch {
+      output.focus(); output.select();
+      feedback.textContent = 'Текст виділено. Скопіюйте його через меню браузера або Ctrl+C / ⌘C.';
+    }
+  });
+  update();
+}
+</script>
+<script type="application/json" id="fan-data">{"root": "P1", "people": {"P1": "Тихон Навчальний", "P2": "Северин Навчальний", "P4": "Семен Умовний", "P3": "Мавра Прикладна", "P6": "Данило Навчальний", "P7": "Олена Тиха", "P8": "Лука Прикладний", "P9": "Ярина Ясна"}, "edges": [{"id": "L1", "child": "P1", "parent": "P2", "claims": ["C1", "C2", "C3"], "status": "accepted_working", "label": "Робочий зв’язок", "nature": "Природу не встановлено", "context": true, "identity": "середня", "relationship": "середня", "alternatives": [{"parent": "P4", "claims": ["C3"]}]}, {"id": "L10", "child": "P1", "parent": "P3", "claims": ["C2", "C3", "C8"], "status": "supported", "label": "Добре обґрунтовано", "nature": "Біологічний", "context": false, "identity": "висока", "relationship": "висока", "alternatives": []}, {"id": "L11", "child": "P2", "parent": "P6", "claims": ["C10"], "status": "accepted_working", "label": "Робочий зв’язок", "nature": "Біологічний", "context": false, "identity": "середня", "relationship": "середня", "alternatives": []}, {"id": "L12", "child": "P2", "parent": "P7", "claims": ["C10"], "status": "accepted_working", "label": "Робочий зв’язок", "nature": "Біологічний", "context": false, "identity": "середня", "relationship": "середня", "alternatives": []}, {"id": "L13", "child": "P3", "parent": "P8", "claims": ["C9"], "status": "supported", "label": "Добре обґрунтовано", "nature": "Біологічний", "context": false, "identity": "висока", "relationship": "висока", "alternatives": []}, {"id": "L14", "child": "P3", "parent": "P9", "claims": ["C9"], "status": "supported", "label": "Добре обґрунтовано", "nature": "Біологічний", "context": false, "identity": "висока", "relationship": "висока", "alternatives": []}], "claims": {"C1": {"text": "Оповідач переказує слова про Северина як батька Тихона.", "source": "S1", "anchor": "claim0", "marks": []}, "C10": {"text": "Умовне-Лазурне, двір 12. Северин Навчальний записаний рідним сином Данила Навчального й Олени Тихої.", "source": "S6", "anchor": "claim1", "marks": []}, "C2": {"text": "Умовний акт A називає Северина й Мавру батьками Тихона.", "source": "S2", "anchor": "claim2", "marks": ["mark-0-0"]}, "C3": {"text": "Умовний акт B називає Семена батьком Тихона.", "source": "S3", "anchor": "claim3", "marks": ["mark-1-0"]}, "C5": {"text": "Орест названий родичем, ступінь невідомий.", "source": "S2", "anchor": "claim4", "marks": ["mark-0-1"]}, "C7": {"text": "Оцінка народження близько 1903 з віку 30 у 1933.", "source": "S3", "anchor": "claim5", "marks": ["mark-1-1", "mark-1-2"]}, "C8": {"text": "Умовне-Лазурне, двір 8. Мавра Прикладна народила сина Тихона. Батька не зазначено.", "source": "S6", "anchor": "claim6", "marks": []}, "C9": {"text": "У тому самому дворі записані рідні батьки Маври Прикладної — Лука Прикладний і Ярина Ясна.", "source": "S6", "anchor": "claim7", "marks": []}}, "links": {"L1": "link8", "L10": "link9", "L11": "link10", "L12": "link11", "L13": "link12", "L14": "link13", "L2": "link14"}}</script>
+<script>
+// Усі дані походять зі зрізу видання. Вибір гілки живе тільки в цій вкладці.
+(() => {
+  const {root, people, edges, claims, links} = JSON.parse(document.getElementById('fan-data').textContent);
+  function element(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function link(target, text, cls) {
+    const node = element('a', text, cls);
+    node.href = '#' + target;
+    return node;
+  }
+
+  const records = new Map();
+  for (const [id, claim] of Object.entries(claims)) {
+    for (const anchor of claim.marks) records.set(anchor, {id, ...claim});
+  }
+  function highlight(scan, anchor) {
+    for (const rect of scan.querySelectorAll('.scan-view .region')) rect.classList.toggle('lit', rect.id === anchor);
+    for (const btn of scan.querySelectorAll('[data-mark]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mark === anchor));
+    }
+    const entry = records.get(anchor);
+    const caption = scan.querySelector('figcaption');
+    const closeup = scan.querySelector('.closeup');
+    closeup.hidden = true;
+    if (entry) {
+      const box = document.getElementById(anchor);
+      const w = parseFloat(box.style.width)/100;
+      const h = parseFloat(box.style.height)/100;
+      if (w < .62 && h < .4) {
+        const src = scan.querySelector('.scan-view img');
+        const zoom = Math.min(4, .84/w, .55/h);
+        const centerX = parseFloat(box.style.left)/100 + w/2;
+        const centerY = parseFloat(box.style.top)/100 + h/2;
+        const frameH = Math.min(1, Math.max(h*zoom*1.6, .34));
+        const left = Math.min(0, Math.max(1-zoom, .5-centerX*zoom));
+        const top = Math.min(0, Math.max(frameH-zoom, frameH/2-centerY*zoom));
+        const enlarged = src.cloneNode();
+        enlarged.style.width = (zoom*100) + '%';
+        enlarged.style.left = (left*100) + '%';
+        enlarged.style.top = (top/frameH*100) + '%';
+        const focus = element('span', '', 'region lit');
+        Object.assign(focus.style, {
+          left: ((centerX-w/2)*zoom+left)*100 + '%', top: ((centerY-h/2)*zoom+top)*100/frameH + '%',
+          width:w*zoom*100 + '%', height:h*zoom*100/frameH + '%'
+        });
+        closeup.replaceChildren(enlarged, focus);
+        const fit = () => {
+          if (enlarged !== closeup.firstChild || !src.naturalWidth) return;
+          closeup.style.aspectRatio = src.naturalWidth / (src.naturalHeight * frameH);
+          closeup.hidden = false;
+        };
+        if (src.complete) fit(); else src.addEventListener('load', fit, {once:true});
+      }
+      caption.replaceChildren(link(entry.anchor, entry.id + ' · ' + entry.source), '  ' + entry.text);
+    } else {
+      caption.textContent = 'Виберіть запис, щоб побачити його на скані.';
+    }
+  }
+  for (const scan of document.querySelectorAll('.scan')) {
+    const buttons = scan.querySelectorAll('[data-mark]');
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => highlight(scan, btn.dataset.mark));
+    }
+    highlight(scan, buttons[0].dataset.mark);
+  }
+  function locate() {
+    const id = location.hash.slice(1);
+    if (!records.has(id)) return;
+    const scan = document.getElementById(id).closest('.scan');
+    highlight(scan, id);
+    scan.scrollIntoView({block: 'center'});
+    scan.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
+  window.addEventListener('hashchange', locate);
+  window.addEventListener('load', locate);
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a.proof');
+    if (a && a.hash === location.hash) {
+      event.preventDefault();
+      locate();
+    }
+  });
+
+  const panel = document.getElementById('fan');
+  if (!edges.length) return;
+  panel.hidden = document.getElementById('fan-nav').hidden = false;
+  panel.setAttribute('aria-label', 'Віялове дерево');
+  const heading = element('h3', 'Віялове дерево');
+  const note = element('p', 'Виберіть сектор, щоб побачити підстави зв’язку. Кожна наступна дуга показує старше покоління.', 'small');
+  const chart = element('div', '', 'fan-chart');
+  const info = element('div', '', 'edge-info');
+  info.setAttribute('aria-live', 'polite');
+  const picker = element('select');
+  const field = element('label', 'Зв’язок на схемі');
+  field.append(picker);
+  const back = element('button', 'До початку дерева', 'plain');
+  back.type = 'button';
+  panel.append(heading, note, chart, field, info, back);
+  const parents = new Map();
+  for (const edge of edges) {
+    if (!parents.has(edge.child)) parents.set(edge.child, []);
+    parents.get(edge.child).push(edge);
+  }
+  const active = new Map();
+  let origin = root;
+  let inherited = {weak:false, context:false};
+  const ns = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs = {}, text = '') {
+    const node = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.textContent = text;
+    return node;
+  }
+  const pi = Math.PI;
+  const point = (r, angle) => [360 - r*Math.cos(angle), 348 - r*Math.sin(angle)];
+  function ring(a, b, inner, outer) {
+    return 'M' + point(inner,a) + 'L' + point(outer,a) + 'A' + [outer,outer,0,0,1,...point(outer,b)]
+        + 'L' + point(inner,b) + 'A' + [inner,inner,0,0,0,...point(inner,a)] + 'Z';
+  }
+  function shortName(text, n) {
+    return text.length > n ? text.slice(0,n-1) + '…' : text;
+  }
+
+  function draw(preferred) {
+    const sectors = [];
+    // Межа стосується видимого фрагмента. Будь-яку гілку можна відкрити окремо.
+    function branch(child, a, b, path, weak, context) {
+      if (path.length > 3 || sectors.length >= 512) return;
+      const list = parents.get(child) || [];
+      const step = (b-a) / Math.max(2, list.length);
+      list.forEach((edge, index) => {
+        const alt = active.get(edge.id);
+        const parent = alt ? alt.parent : edge.parent;
+        const start = a + index*step;
+        const end = start + step;
+        const cyclic = path.includes(parent);
+        const uncertain = Boolean(weak || alt || edge.status === 'accepted_working');
+        const sector = {edge, alt, parent, a:start, b:end, level:path.length,
+          weak:uncertain, context:context || edge.context, cyclic};
+        sectors.push(sector);
+        if (!cyclic) branch(parent, start, end, [...path, parent], uncertain, sector.context);
+      });
+    }
+    branch(origin, 0, pi, [origin], inherited.weak, inherited.context);
+    const count = Math.max(2, ...sectors.map(s => s.level));
+    const step = (338-94)/count;
+    const graph = svg('svg', {viewBox:'0 0 720 388', 'aria-label':'Родовід від ' + people[origin], role:'group'});
+    for (let i=0; i<count; i++) {
+      graph.append(svg('path', {d:ring(0, pi, 96+i*step, 92+(i+1)*step), fill:'#e9eee7'}));
+    }
+    // Порожні сектори показують прогалини.
+    graph.append(svg('path', {d:'M268 348 A92 92 0 0 1 452 348Z', fill:'#204e40'}));
+    const [name, ...surname] = people[origin].split(' ');
+    graph.append(svg('text', {x:360,y:304,fill:'white','font-size':22},shortName(name,11)),
+                 svg('text', {x:360,y:329,fill:'white','font-size':18},shortName(surname.join(' '),15)));
+    picker.replaceChildren();
+    sectors.forEach((sector, i) => {
+      const {edge, parent, alt, a, b, level} = sector;
+      const label = people[edge.child] + ' → ' + people[parent];
+      const option = element('option', (i+1) + '. ' + label);
+      picker.append(option);
+      const group = svg('g', {tabindex:0, role:'button', 'aria-label':option.textContent + ' · ' + (alt ? 'Кандидат' : edge.label)});
+      const inner = 96+(level-1)*step;
+      const outer = inner + step-4;
+      const fill = alt ? '#eed8d0' : sector.weak ? '#f1dfb3' : '#bcdccc';
+      group.append(svg('title', {}, option.textContent),
+        svg('path', {d:ring(a, b, inner, outer), fill, 'stroke-dasharray':sector.context ? '6 4':'none'}));
+      const [x,y] = point((inner+outer)/2,(a+b)/2);
+      const space = Math.min(outer-inner, 2*inner*Math.sin((b-a)/2));
+      if (space > 28) {
+        const words = people[parent].split(' ');
+        const max = Math.max(3, Math.floor((space-12)/8.5));
+        const lines = max < 5 ? [String(i+1)] : [words[0], words.slice(1).join(' ')].filter(Boolean);
+        const longest = Math.max(...lines.map(s => Math.min(max,s.length)));
+        const size = Math.max(12, Math.min(21, (space-14)/(.6*longest)));
+        lines.forEach((value, j) => {
+          group.append(svg('text', {x,y:y + (j-(lines.length-1)/2)*size*1.12 + size*.33,
+            'font-size':size,fill:'#203b32'}, shortName(value,max)));
+        });
+      }
+      group.addEventListener('click', () => show(i));
+      group.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(i); }
+      });
+      graph.append(group);
+      sector.node = group;
+    });
+    chart.replaceChildren(graph);
+    for (const text of graph.querySelectorAll('g text')) {
+      const length = text.getComputedTextLength();
+      if (length > step-18) {
+        text.setAttribute('textLength', step-18);
+        text.setAttribute('lengthAdjust','spacingAndGlyphs');
+      }
+    }
+    const legend = element('div', '', 'legend');
+    for (const [cls, label] of [['ok','Обґрунтовано'],['work','Через робочий зв’язок'],['alt','Кандидат'],['empty','Бракує даних']]) {
+      legend.append(element('span', label, cls));
+    }
+    chart.append(legend);
+    if (sectors.some(s => s.context)) chart.append(element('p', 'Пунктир позначає контекстну лінію. Її не враховано в кількості предків.', 'small'));
+    picker.onchange = () => show(picker.selectedIndex);
+    back.hidden = origin === root && !active.size;
+    back.onclick = () => { origin = root; inherited = {weak:false, context:false}; active.clear(); draw(); picker.focus(); };
+
+    function show(i) {
+      picker.selectedIndex = i;
+      for (const [j, s] of sectors.entries()) s.node.setAttribute('aria-pressed', String(i === j));
+      const {edge, parent, alt, cyclic, level, weak} = sectors[i];
+      info.replaceChildren(element('strong', people[parent]), element('p',
+        (alt ? 'Кандидат · лише для порівняння' : edge.label + ' · ' + edge.nature) +
+        ' · покоління ' + level, 'small'));
+      if (!alt) info.append(element('p', 'Тотожність — ' + edge.identity + '. Спорідненість — ' + edge.relationship + '.', 'small'));
+      if (!alt && weak && edge.status === 'supported') info.append(element('p','Ця лінія проходить через непевний перехід.', 'small'));
+      if (edge.alternatives.length) {
+        const choices = element('div', '', 'alternatives');
+        info.append(element('p', 'Порівняйте версії. Зміни видно лише на віялі.', 'small'), choices);
+        for (const variant of [null, ...edge.alternatives]) {
+          const btn = element('button', people[variant ? variant.parent : edge.parent]);
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', String((alt || null) === variant));
+          btn.onclick = () => {
+            if (variant) active.set(edge.id, variant); else active.delete(edge.id);
+            draw(edge.id);
+            info.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+          };
+          choices.append(btn);
+        }
+      }
+      if (cyclic) info.append(element('p', 'Ця версія повторює особу на шляху. Перевірте зв’язок.'));
+      else if (parents.has(parent)) {
+        const zoom = element('button', 'Розгорнути цю гілку');
+        zoom.type = 'button';
+        zoom.onclick = () => { origin = parent; inherited = sectors[i]; draw(); picker.focus(); };
+        info.append(zoom);
+      }
+      info.append(element('h4','Документи та свідчення'));
+      for (const cid of (alt || edge).claims) {
+        const claim = claims[cid];
+        const p = element('p', '', 'small');
+        p.append(link(claim.anchor, cid + ' · ' + claim.source), '  ' + claim.text);
+        claim.marks.forEach((anchor, j) => p.append(link(anchor, 'Показати на скані' +
+          (claim.marks.length > 1 ? ' (' + (j+1) + ')' : ''), 'proof')));
+        info.append(p);
+      }
+      info.append(link(links[edge.id], 'Переглянути рішення ' + edge.id, 'small'));
+    }
+    show(Math.max(0, sectors.findIndex(s => s.edge.id === preferred)));
+  }
+  draw();
+  if (location.hash === '#fan') window.addEventListener('load', () => {
+    if (location.hash === '#fan') panel.scrollIntoView();
+  });
+})();
+
+</script></body></html>

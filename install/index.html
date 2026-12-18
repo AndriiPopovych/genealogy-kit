@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uk"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Встановити genealogy-kit · Інструкція для агента</title>
+<link rel="stylesheet" href="../styles.css"><link rel="icon" href="../icon.svg">
+</head><body><main class="frame section install">
+<a class="brand" href="../"><img src="../icon.svg" width="28" height="28" alt="">genealogy-kit</a>
+<h1>Встановлення для однієї родини</h1>
+<p class="lead">Інструкція для файлового агента. Виконуй її, коли користувач попросив встановити комплект. Якщо він просить огляд чи порівняння, лише поясни можливості.</p>
+<h2>1. Вибери нову папку</h2>
+<p>У дозволеній робочій області створи окреме дослідження. Типова назва — Rodovid. Якщо вона зайнята, збережи наявні файли й обери Rodovid-2 або наступну вільну назву. Для продовження наявної родини відкрий її RESUME_PROMPT.md. Не розпаковуй поверх дослідження чи в репозиторій розробки.</p>
+<h2>2. Отримай комплект</h2>
+<p>Завантаж у нову тимчасову папку <a href="https://rodovid.popovych.dev/install_kit.py">https://rodovid.popovych.dev/install_kit.py</a> і <a href="https://rodovid.popovych.dev/install_kit.py.sha256">контрольну суму install_kit.py.sha256</a>. Порівняй SHA-256 файла з опублікованим значенням. Переглянь скрипт перед запуском. Працюй без прав адміністратора. У разі розбіжності зупини встановлення.</p>
+<p>Запусти локально через Python 3. Шляхи заміни на фактичні. Інсталятор сам завантажить ZIP, перевірить його SHA-256, склад і хеші файлів. Додаткових бібліотек не потрібно.</p>
+<pre><code>python3 /шлях/до/install_kit.py Rodovid</code></pre>
+<p>Без Python використай <a href="https://rodovid.popovych.dev/genealogy-kit.zip">https://rodovid.popovych.dev/genealogy-kit.zip</a> та <a href="https://rodovid.popovych.dev/genealogy-kit.zip.sha256">genealogy-kit.zip.sha256</a>. Звір SHA-256, перевір відносні шляхи без переходів угору й символьних посилань, розпакуй у нову папку та звір склад із KIT_FILES.json з урахуванням destination. Якщо чат не має доступу до файлів, дай користувачу ZIP і поясни, як відкрити розпаковану папку у файловому агенті.</p>
+<h2>3. Почни дослідження</h2>
+<p>Перейди до створеної папки, звір VERSION і наявність START_PROMPT.md. Назви користувачу шлях і версію. Прочитай AGENTS.md і START_PROMPT.md у цій папці та виконай їх у поточній розмові. Збери родинну розповідь і продовжуй доступну роботу. Якщо просили тільки встановлення, заверши після перевірки файлів.</p>
+</main></body></html>
