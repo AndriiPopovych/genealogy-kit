@@ -42,7 +42,7 @@
     {
       "path": "README.md",
       "version": "3.0.2-pilot",
-      "sha256": "b12f624c7c433583dc1c86a31f06b4ebc0d545276152f4d6370d633cdee9fcff",
+      "sha256": "b05b8372b8acbdc83f9b4c63320d10c6eb44e037dacc6d87f1c9171b2e2ba9e3",
       "type": "guide"
     },
     {
@@ -844,6 +844,72 @@
       "path": "examples/synthetic/exports/family-report/sources/dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b.png",
       "version": "3.0.2-pilot",
       "sha256": "dd1d5c567aa8f300f72cde34aa2d100bd92b236034d326c9ca8c459e441eb99b",
+      "type": "example"
+    },
+    {
+      "path": "tests/test_family_view.py",
+      "version": "3.0.2-pilot",
+      "sha256": "a87597bddc8cad762c5d85f1f8d4129fab288d064eec3eecabe411cd33a63512",
+      "type": "test"
+    },
+    {
+      "path": "guide/family_view.md",
+      "version": "3.0.2-pilot",
+      "sha256": "4cc64c7fe0b526974b1ebd95b4e43a60b9a07719c366919e2bf962c9920ec565",
+      "type": "guide"
+    },
+    {
+      "path": "tools/build_family_view.py",
+      "version": "3.0.2-pilot",
+      "sha256": "8fe3ff5077e74d862c2a7526dc0e0d3a54f8f4884a25c8c4d8e0b403f690196b",
+      "type": "tool"
+    },
+    {
+      "path": "examples/synthetic/make_site_demo.py",
+      "version": "3.0.2-pilot",
+      "sha256": "99afa9e652282a80074fabb15ae931ec3b6797b44d9df7c5a8b97a835f211031",
+      "type": "example"
+    },
+    {
+      "path": "examples/synthetic/family-view/profile.png",
+      "version": "3.0.2-pilot",
+      "sha256": "84a7adde1a08d3806101c0426402387129cdbb40ae6bbf8e65b72c6648970c1c",
+      "type": "example"
+    },
+    {
+      "path": "examples/synthetic/family-view/source.png",
+      "version": "3.0.2-pilot",
+      "sha256": "70c978c1ab8faf713220d8d1efdb3fc26d07de4652b98169418f71d8fc6fef3d",
+      "type": "example"
+    },
+    {
+      "path": "examples/synthetic/family-view/tree.png",
+      "version": "3.0.2-pilot",
+      "sha256": "f2747fa73b4ad917f112a6d9a3c3b207418a5018ff030fb21f39397ba5d86e0a",
+      "type": "example"
+    },
+    {
+      "path": "templates/family_view.css",
+      "version": "3.0.2-pilot",
+      "sha256": "8988cd5e4c825967ebf1c292dd5143c066909130b2b8c6924d9b73dfc79cde4a",
+      "type": "template"
+    },
+    {
+      "path": "templates/family_view.js",
+      "version": "3.0.2-pilot",
+      "sha256": "f38f4c306f0d3ee78f3e125232c784ae219d532f9840f692e3688a9ca9274f6b",
+      "type": "template"
+    },
+    {
+      "path": "templates/family_view.html",
+      "version": "3.0.2-pilot",
+      "sha256": "cc287ba29be5b3fd8fb049461212b5a2feb609aa02a63e4dbd75d2cefa34595c",
+      "type": "template"
+    },
+    {
+      "path": "examples/synthetic/family-view/popup.png",
+      "version": "3.0.2-pilot",
+      "sha256": "34ca89e880db5ff7b8755cb46bfeac7f1e2e67f43d44b66ab8674c542fd5ede8",
       "type": "example"
     }
   ],

@@ -40,6 +40,7 @@
 - `workers/` — окремі спроби працівників; приймає один координатор.
 - [Повністю вигаданий приклад](examples/synthetic/README.md) показує переказ, конфлікт, робочий зв’язок і виправлення.
 - [Зрозумілі оновлення дослідження](guide/research_updates.md): короткі результати окремих питань і повне родинне видання на завершення. До видання входять розповідь у PDF, окреме велике дерево з джерелами та інтерактивний HTML із запитаннями про робочі версії. [Коли агент продовжує й зупиняється](guide/research_control.md). [PDF-приклад](examples/synthetic/exports/family-report/report.pdf) · [Велике дерево](examples/synthetic/exports/family-report/tree.pdf) · [Інтерактивний приклад](examples/synthetic/exports/family-report/index.html).
+- [Локальний перегляд родини](guide/family_view.md) дає змогу дослідити зв’язки й відкрити записи в браузері без сервера. Є приклад з вигаданою родиною.
 - [Маршрути джерел](guide/source_directory.md), [читання](guide/reading_records.md), [інструменти](guide/tools_and_memory.md), [видання для родини](guide/family_presentation.md).
 
 Власнику комплекту допоможе [посібник із відгуків і перевірки автономності](guide/feedback.md).
