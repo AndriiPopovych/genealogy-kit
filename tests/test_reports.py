@@ -202,8 +202,16 @@ class PDFTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def use_replacement_tree(self):
+        # В окремих тестах дерево підміняється, тож сюжет про L10, L13 і L14 вже не застосовний.
+        path = self.root / 'family_report.json'
+        plan = json.loads(path.read_text())
+        plan['stories'] = [s for s in plan['stories'] if set(s.get('link_ids', [])) <= {'L1', 'L2'}]
+        path.write_text(json.dumps(plan))
+
     def test_complete_tree_with_shared_ancestor_and_source_links(self):
         from pypdf import PdfReader
+        self.use_replacement_tree()
         links = load(self.root)['links']
         people = load(self.root)['people']
         pairs = [('P1', 'P2'), ('P1', 'P3'), ('P2', 'P4'), ('P3', 'P4'), ('P4', 'P5')]
@@ -238,6 +246,7 @@ class PDFTests(unittest.TestCase):
 
     def test_all_relationship_natures_visible_with_older_line(self):
         from pypdf import PdfReader
+        self.use_replacement_tree()
         links = load(self.root)['links'][:2]
         original = copy.deepcopy(links[0])
         older = dict(original, id='L3', status='supported', relationship_nature='biological',
@@ -302,6 +311,59 @@ class PDFTests(unittest.TestCase):
         edition = next(e for e in affected(self.root, ['L2'])['editions'] if e['path'] == 'exports/aliases-utf-8-sig/manifest.json')
         self.assertEqual(edition['changed_records'], ['L:L1'])
 
+    def test_opening_precedes_metrics_in_both_formats_and_keeps_later_stories(self):
+        from pypdf import PdfReader
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        base = dict(claim_ids=['C8'], text='Три покоління в одному записі.')
+        plan['stories'] = [dict(base, title='Інші відомості', priority='background'),
+                           dict(base, title='Два двори', condition='Якщо це та сама сім’я.', link_ids=['L1']),
+                           dict(base, title='Покоління разом', priority='high')]
+        plan_path.write_text(json.dumps(plan))
+        pdf = build(self.root, 'family_report.json', 'exports/opening', FONT)
+        reader = PdfReader(pdf)
+        first = reader.pages[0].extract_text()
+        self.assertIn('Покоління разом', first)
+        self.assertIn('Якщо це та сама сім’я.', first)
+        text = '\n'.join(p.extract_text() for p in reader.pages)
+        html = (pdf.parent / 'index.html').read_text()
+        for output in [text, html]:
+            labels = ['Покоління разом', 'Два двори', 'Якщо це та сама сім’я.',
+                      'Дослідження в цифрах', 'Почніть зліва', 'Інші відомості']
+            positions = [output.index(label) for label in labels]
+            self.assertEqual(positions, sorted(positions))
+        self.assertIn('href="#link', html[:html.index('Дослідження в цифрах')])
+        manifest = json.loads((pdf.parent / 'manifest.json').read_text())
+        stories = manifest['stories']
+        self.assertEqual([s['placement'] for s in stories], ['opening', 'opening', 'later'])
+        self.assertIn(dict(type='L',id='L1'), stories[1]['refs'])
+        self.assertIn(dict(type='S',id='S6'), stories[0]['refs'])
+
+    def test_automatic_convergence_and_public_plan_isolation(self):
+        from pypdf import PdfReader
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        plan.update(stories=[], hypotheses=[])
+        path = self.root / 'data/links.json'
+        rows = json.loads(path.read_text())
+        edge = next(e for e in rows if e['id']=='L10')
+        pairs = [('P1','P2'), ('P1','P3'), ('P2','P6'), ('P3','P6')]
+        links = [dict(edge, id='L'+str(i+1), person_ids=[child,parent], roles=dict(child=child,parent=parent),
+                      conflicts=[], identity_confidence=dict(level='high', reason='Вигаданий приклад'),
+                      relationship_confidence=dict(level='high', reason='Вигаданий приклад'))
+                 for i,(child,parent) in enumerate(pairs)]
+        path.write_text(json.dumps(links))
+        for audience in ('owner', 'family'):
+            plan.update(audience=audience,privacy_review=dict(by='Тест',scope='Вигаданий набір',date='2026-12-18'))
+            plan_path.write_text(json.dumps(plan))
+            pdf = build(self.root, 'family_report.json', 'exports/auto-'+audience, FONT)
+            stories = json.loads((pdf.parent / 'manifest.json').read_text())['stories']
+            html = (pdf.parent / 'index.html').read_text()
+            for output in (PdfReader(pdf).pages[0].extract_text(), html):
+                self.assertEqual('Два шляхи до спільного предка' in output, audience=='owner')
+                self.assertEqual('Історії родини' in output, audience=='owner')
+            self.assertEqual([s['automatic'] for s in stories], [True] if audience=='owner' else [])
+
     def test_pdf_text_internal_external_links_and_manifest(self):
         from pypdf import PdfReader
         sources_path = self.root / 'data/sources.json'
@@ -335,6 +397,7 @@ class PDFTests(unittest.TestCase):
 
     def test_cli_exports_one_sheet_tree_and_keeps_all_generations(self):
         from pypdf import PdfReader
+        self.use_replacement_tree()
 
         links = load(self.root)['links'][:2]
         accepted = links[0]
