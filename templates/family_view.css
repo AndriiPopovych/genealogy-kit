@@ -107,3 +107,9 @@ input { width:100%; padding:14px 20px; font-size:16px; cursor:text }
   .media a { max-width:165px }
 }
 @media(prefers-reduced-motion:reduce) { .card { transition:none } }
+
+dialog { max-height:85dvh; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain }
+dialog .trail { margin:16px 0 }
+dialog .row { position:sticky; top:-1px; background:var(--panel); padding:5px 0 10px }
+dialog .checks { margin-bottom:0 }
+@media(max-width:740px) { dialog { padding:14px } dialog .checks { padding:16px } }

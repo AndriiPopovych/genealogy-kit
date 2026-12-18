@@ -185,6 +185,21 @@
       button.onclick = () => draw(root, button.dataset.mode === 'up', show);
     }
     $('#legend').onclick = legend;
+    for (const link of main.querySelectorAll('.seek')) {
+      link.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const id = decodeURIComponent(link.hash.slice('#check/'.length));
+        const box = document.createElement('dialog');
+        box.setAttribute('aria-label', 'Ще шукаємо · ' + name(id));
+        box.innerHTML = `<div class="row"><a href="${esc(url('person', id))}">${esc(name(id))} ↗</a>
+          <form method="dialog"><button>Закрити</button></form></div>
+          ${trail(id)}${pendingChecks(id)}`;
+        main.append(box);
+        box.onclose = () => box.remove();
+        box.showModal();
+      };
+    }
     const field = $('.field'), paper = $('.paper'), world = $('.world');
     let scale;
     function zoom(value, fit = false) {
@@ -268,16 +283,18 @@
       </details></article>`;
   }
   const toTree = id => `<a class="pill" href="${esc(url('tree', id))}">← На схему</a>`;
+  function pendingChecks(id) {
+    const possibleLinks = links.get(id).filter(possible);
+    return !searching(id) ? '' : `<section class="checks" id="checks">
+      <h2>Ще шукаємо</h2>${parents(id).length < 2 ? '<p>Перевіряємо, кого ще можна вказати серед батьків.</p>' : ''}
+      ${possibleLinks.map(l => relation(id, l)).join('')}</section>`;
+  }
   function profile(id, check) {
     const all = links.get(id);
-    const possibleLinks = all.filter(possible);
     const facts = mentions.get(id), docs = unique(facts.map(c => c.source_id)).map(s => sources.get(s));
     const media = docs.filter(s => s.images.length).map(s =>
       `<a href="${esc(url('source', s.id))}"><img src="${s.images[0]}" alt="">${esc(s.title)} ↗</a>`).join('');
     const other = all.filter(e => !kin(e) && !possible(e));
-    const pending = !searching(id) ? '' : `<section class="checks" id="checks">
-      <h2>Ще шукаємо</h2>${parents(id).length < 2 ? '<p>Перевіряємо, кого ще можна вказати серед батьків.</p>' : ''}
-      ${possibleLinks.map(l => relation(id, l)).join('')}</section>`;
     main.innerHTML = `<div class="page">
       <div class="row">${toTree(id)}<a href="#tree">Початкова особа ↗</a></div>
       <div class="columns"><div><span class="meta">${esc(id)} · Картка людини</span>
@@ -285,7 +302,7 @@
       ${media ? `<div class="media">${media}</div>` : ''}
       <h2>Згадки у джерелах · ${facts.length}</h2>
       ${facts.map(c => statement(c)).join('') || '<p>Окремих згадок ще немає.</p>'}</div>
-      <aside>${pending}<section><h2>Родина</h2>
+      <aside>${pendingChecks(id)}<section><h2>Родина</h2>
       ${all.filter(kin).map(l => relation(id, l)).join('') || '<p>Родинні зв’язки поки не встановлено.</p>'}</section>
       ${other.length ? `<section><h2>Інші зіставлення</h2>${other.map(l => relation(id, l)).join('')}</section>` : ''}
       </aside></div></div>`;

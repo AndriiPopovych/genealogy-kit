@@ -855,7 +855,7 @@
     {
       "path": "guide/family_view.md",
       "version": "3.0.2-pilot",
-      "sha256": "1abb46d2188508334b07091bb09aced9d47ef1ea06714fa46f0c880532c74b27",
+      "sha256": "4cc64c7fe0b526974b1ebd95b4e43a60b9a07719c366919e2bf962c9920ec565",
       "type": "guide"
     },
     {
@@ -891,13 +891,13 @@
     {
       "path": "templates/family_view.css",
       "version": "3.0.2-pilot",
-      "sha256": "075cbce8ce8957fd762003243fa4e3bbaab261cbbc6c029feed430bf57823be9",
+      "sha256": "8988cd5e4c825967ebf1c292dd5143c066909130b2b8c6924d9b73dfc79cde4a",
       "type": "template"
     },
     {
       "path": "templates/family_view.js",
       "version": "3.0.2-pilot",
-      "sha256": "18548901a77fbe7383c01a0e454e4fcd3b51062012ee287dd0781531e99b1643",
+      "sha256": "f38f4c306f0d3ee78f3e125232c784ae219d532f9840f692e3688a9ca9274f6b",
       "type": "template"
     },
     {
@@ -905,6 +905,12 @@
       "version": "3.0.2-pilot",
       "sha256": "cc287ba29be5b3fd8fb049461212b5a2feb609aa02a63e4dbd75d2cefa34595c",
       "type": "template"
+    },
+    {
+      "path": "examples/synthetic/family-view/popup.png",
+      "version": "3.0.2-pilot",
+      "sha256": "34ca89e880db5ff7b8755cb46bfeac7f1e2e67f43d44b66ab8674c542fd5ede8",
+      "type": "example"
     }
   ],
   "empty_directories": [

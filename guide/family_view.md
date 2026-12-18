@@ -11,7 +11,7 @@ python3 examples/synthetic/make_site_demo.py ../demo-family
 python3 tools/build_family_view.py ../demo-family --root P1 --output first --owner --demo
 ```
 
-Відкрийте `../demo-family/exports/first/index.html` у браузері з JavaScript. У розділі **Родина** виберіть Мальву. У її картці видно шлях від Лади через Руту. Біля Мальви відкрийте **Ще шукаємо** та порівняйте версію про матір зі збігом двох записів. Вимкніть **Кандидати**. Кількість людей основної гілки залишиться такою самою.
+Відкрийте `../demo-family/exports/first/index.html` у браузері з JavaScript. У розділі **Родина** виберіть Мальву. У її картці видно шлях від Лади через Руту. Біля Мальви відкрийте **Ще шукаємо** та порівняйте версію про матір зі збігом двох записів. Закрийте вікно клавішею Esc або кнопкою **Закрити**. Вимкніть **Кандидати**. Кількість людей основної гілки залишиться такою самою.
 
 ![Вигадана родина з двома гіпотезами](../examples/synthetic/family-view/tree.png)
 
@@ -22,7 +22,7 @@ python3 examples/synthetic/make_site_demo.py ../demo-image --image --font "$FONT
 python3 tools/build_family_view.py ../demo-image --root P1 --output with-image --owner --demo --image S1=originals/S1.png
 ```
 
-[Картка людини](../examples/synthetic/family-view/profile.png) · [Зразок джерела](../examples/synthetic/family-view/source.png)
+[Вікно «Ще шукаємо»](../examples/synthetic/family-view/popup.png) · [Картка людини](../examples/synthetic/family-view/profile.png) · [Зразок джерела](../examples/synthetic/family-view/source.png)
 
 ## Як читати дерево
 
