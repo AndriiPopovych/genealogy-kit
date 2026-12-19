@@ -1,5 +1,5 @@
 {
-  "version": "3.5.0-pilot",
+  "version": "3.5.1-pilot",
   "schema_version": 1,
   "license": "MIT",
   "files": [
@@ -11,14 +11,14 @@
     },
     {
       "path": "AGENTS.md",
-      "version": "3.5.0-pilot",
-      "sha256": "6c9cd382b55996335fe6764ec6f55b0ebc93c4b9b1ec37e00e5da61340ccc5ac",
+      "version": "3.5.1-pilot",
+      "sha256": "8b2ab01321a2fb4c05f6dc8dba5e601398c0918141aeb5a04045474d3cc50f3b",
       "type": "guide"
     },
     {
       "path": "CHANGELOG.md",
-      "version": "3.5.0-pilot",
-      "sha256": "6942c22e247593643b4c7536ac99b6a2c666756e6b6c392ea0e29cf101edcb11",
+      "version": "3.5.1-pilot",
+      "sha256": "d187c4cdee8f88bbc7f9e007716507e0433bb9e4908672c738d7eb05213c77e0",
       "type": "guide"
     },
     {
@@ -41,14 +41,14 @@
     },
     {
       "path": "README.md",
-      "version": "3.1.0-pilot",
-      "sha256": "dfba07328812685d5f850845f51fd24b958caa72734209bf4d64ed42b6472db6",
+      "version": "3.5.1-pilot",
+      "sha256": "8e8f936589858d5714f16c46160cdca2773499c1adb775c144f0d78db92207d9",
       "type": "guide"
     },
     {
       "path": "RESUME_PROMPT.md",
-      "version": "3.0.2-pilot",
-      "sha256": "29f0fea395312f0967351852b7cb58d8222d647921625dd0c61b4dba9d37c74e",
+      "version": "3.5.1-pilot",
+      "sha256": "52d3317dc682fccf54e9d740285eaf4aae76863562339837c92d1c0b62a6be1a",
       "type": "template"
     },
     {
@@ -59,8 +59,8 @@
     },
     {
       "path": "VERSION",
-      "version": "3.5.0-pilot",
-      "sha256": "71d602db6b14cb92d9e3e8137e131d8e20ba3b651f0b00f8374f2d2429e982bf",
+      "version": "3.5.1-pilot",
+      "sha256": "0bbcb941dad81fa8fe7308ef4515fe0be6d181f276d67ff0fa08d9095b6a6e87",
       "type": "guide"
     },
     {
@@ -305,8 +305,8 @@
     },
     {
       "path": "guide/upgrade.md",
-      "version": "3.0.1-local",
-      "sha256": "af98f1c25f535f788d46fcbfe67d4260a897962d14f25a05bc9a89c936fbfe54",
+      "version": "3.5.1-pilot",
+      "sha256": "96442fa0771066eb506315d3e8804e13700d5fb1990f95caee2c3a0b7ba3f1cc",
       "type": "guide"
     },
     {
@@ -722,8 +722,8 @@
     },
     {
       "path": "guide/pdf_reports.md",
-      "version": "3.5.0-pilot",
-      "sha256": "63a7df2d811a546db9e3880943d87264f26ede3f8c0f142b8ab70a332fb4fce2",
+      "version": "3.5.1-pilot",
+      "sha256": "c82153bac91bcdfd110be0d42e74557333864610ce2048fd8884c9fc2762b446",
       "type": "guide"
     },
     {
@@ -855,8 +855,8 @@
     {
       "path": "tools/install_kit.py",
       "type": "tool",
-      "version": "3.1.0-pilot",
-      "sha256": "b4048a4b4bfa4ea4c18de60c53350ab2d0f11aa68af735184b4f379084031a1e"
+      "version": "3.5.1-pilot",
+      "sha256": "e26efa0ffe470169b20a00a7083a1d610d97b088648fcea7b2904253b7065b36"
     },
     {
       "path": "tools/family_interactive.py",

@@ -89,7 +89,10 @@ def main():
         version = unpack(data, checksum, args.folder)
     except (OSError, ValueError, zipfile.BadZipFile, KeyError, TypeError) as error:
         parser.exit(1, f"Не встановлено. {error}\n")
-    print(f"genealogy-kit {version} · {args.folder.resolve()}\nПрочитайте START_PROMPT.md у новій папці.")
+    print(f"genealogy-kit {version} · {args.folder.resolve()}\n"
+          "Для нової родини прочитайте START_PROMPT.md. Для оновлення наявного проєкту "
+          "скористайтеся guide/upgrade.md із цього випуску. Якщо замовлено перевидання, "
+          "продовжте в папці родини за guide/pdf_reports.md.")
 
 
 if __name__ == "__main__":
