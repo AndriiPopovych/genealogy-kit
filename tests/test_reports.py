@@ -217,6 +217,9 @@ class PDFTests(unittest.TestCase):
         (self.root / 'data/people.json').write_text(json.dumps(people))
         (self.root / 'data/links.json').write_text(json.dumps(edges + [links[1]]))
         pdf = build(self.root, 'family_report.json', 'exports/wide', FONT)
+        booklet = PdfReader(pdf)
+        maps = [pg for pg in booklet.pages if 'Родинна гілка · ' in pg.extract_text()]
+        self.assertTrue(maps and all(pg.mediabox.width > pg.mediabox.height for pg in maps))
         poster = PdfReader(pdf.parent / 'tree.pdf')
         self.assertEqual(len(poster.pages), 1)
         text = poster.pages[0].extract_text()
@@ -413,6 +416,44 @@ class PDFTests(unittest.TestCase):
         self.assertTrue(any('«цитата з навчального акта»' in page.extract_text() for page in reader.pages))
         manifest = json.loads((result.parent / 'manifest.json').read_text())
         self.assertIn({'path': detail, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}, manifest['input_files'])
+
+    def test_printed_references_and_reader_blocks(self):
+        import re
+        from pypdf import PdfReader
+        pdf = build(self.root, 'family_report.json', 'exports/book', FONT)
+        reader = PdfReader(pdf)
+        pages = [page.extract_text() for page in reader.pages]
+        self.assertTrue(reader.outline)
+        first = pages[0]
+        self.assertIn('Дослідження в цифрах', first)
+        self.assertIn('Цікаве з дослідження', first)
+        refs = re.findall(r'Д(\d+), с\. (\d+)', first)
+        self.assertTrue(refs)
+        for number, page in refs:
+            self.assertIn('Д' + number + '.', pages[int(page)-1])
+        self.assertIn('До кого веде кожна гілка', '\n'.join(pages))
+        html = (pdf.parent / 'index.html').read_text()
+        for marker in ('class="branches"', '<th scope="col">', 'class="episode"', '1901 рік'):
+            self.assertIn(marker, html)
+        self.assertNotIn('onDraw', html)
+
+    def test_inline_illustration_uses_verified_image_of_episode(self):
+        from pypdf import PdfReader
+        path = self.root / 'family_report.json'
+        plan = json.loads(path.read_text())
+        fig = plan['documents'][0]['images'][0]
+        plan['stories'][0]['passages'][0]['illustration'] = fig['path']
+        path.write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, 'view=illustration'):
+            build(self.root, 'family_report.json', 'exports/invalid', FONT)
+        fig.update(view='illustration', caption='Ілюстрація навчального епізоду')
+        path.write_text(json.dumps(plan))
+        pdf = build(self.root, 'family_report.json', 'exports/illustrated', FONT)
+        matches = [p for p in PdfReader(pdf).pages if fig['caption'] in p.extract_text()]
+        self.assertEqual(len(matches), 2)
+        for pg in matches:
+            self.assertTrue(pg.images)
+            self.assertIn('ступінь не зазначено', pg.extract_text())
 
     def test_editorial_review_and_episode_evidence(self):
         path = self.root / 'family_report.json'

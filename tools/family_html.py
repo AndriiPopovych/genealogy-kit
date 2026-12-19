@@ -1,5 +1,6 @@
 """Локальний HTML із тих самих блоків, з яких зверстано PDF."""
 import json
+import re
 from collections import defaultdict
 from html import escape
 from pathlib import Path
@@ -10,6 +11,7 @@ from reportlab.platypus import Image, KeepTogether, Paragraph, Table
 
 def paragraph_html(markup):
     # ReportLab і браузер мають різні назви атрибутів внутрішніх переходів.
+    markup = re.sub(r'<onDraw name="bookPage" label="[a-zA-Z0-9-]+"/>', '', markup)
     root = ElementTree.fromstring('<span>' + markup + '</span>')
     for node in root.iter():
         if node.tag == 'link':
@@ -46,7 +48,8 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
 
     def scan(block):
         src = assets[Path(block.filename)]
-        image = f'<img alt="Повний фрагмент документа, транскрипція нижче" src="{src}">'
+        alt = escape(getattr(block, 'reader_alt', 'Повний фрагмент документа, транскрипція нижче'), quote=True)
+        image = f'<img alt="{alt}" src="{src}">'
         if block not in figures:
             return f'<a href="{src}">{image}</a>'
         boxes, buttons = [], []
@@ -68,6 +71,8 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
     fan['links'] = link_anchors
 
     def render(block):
+        if getattr(block, 'print_only', False):
+            return ''
         if block is overview:
             return ('<section id="fan" hidden></section>'
                     '<button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0">' + tree.svg() + '</div>')
@@ -81,6 +86,15 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
         if isinstance(block, KeepTogether):
             return '<div class="group">' + ''.join(render(item) for item in block._content) + '</div>'
         if isinstance(block, Table):
+            if getattr(block, 'guide_kind', None):
+                head, *rows = block._cellvalues
+                return ('<div class="branches" data-kind="' + block.guide_kind + '"><table><thead><tr>'
+                        + ''.join('<th scope="col">' + ''.join(render(p) for p in cell) + '</th>' for cell in head)
+                        + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + ''.join(render(p) for p in cell)
+                            + '</td>' for cell in row) + '</tr>' for row in rows) + '</tbody></table></div>')
+            if getattr(block, 'episode_date', None):
+                return ('<div class="episode"><div class="date">' + escape(block.episode_date) + '</div><div>'
+                        + ''.join(render(item) for item in block._cellvalues[0][1]) + '</div></div>')
             if getattr(block, 'family_heading', False):
                 return '<header>' + ''.join(render(item) for item in block._cellvalues[0][0]) + '</header>'
             return '<div class="metrics">' + ''.join('<div>' + ''.join(render(item) for item in cell) + '</div>' for row in block._cellvalues for cell in row) + '</div>'

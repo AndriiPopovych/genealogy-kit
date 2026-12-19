@@ -1,5 +1,5 @@
 {
-  "format_version": 5,
+  "format_version": 6,
   "title": "<Тема дослідження>",
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
@@ -17,6 +17,7 @@
     "focus": null,
     "reason": ""
   },
+  "reader_blocks": [{"kind": "figures", "placement": "opening"}],
   "stories": [],
   "sections": [],
   "documents": [],

@@ -283,6 +283,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     """Створює три формати. include_tree збережено для викликів попередніх версій."""
     # Залежність необов’язкова для решти комплекту.
     from family_tree import Tree
+    from family_book import BookPages, reader_blocks, compose_block
     from family_interactive import fan_data, image_regions
     from family_html import render_html, paragraph_html
     from reportlab.lib import colors
@@ -307,7 +308,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     rows = load(root, hashes=True)
     plan = json.loads(plan_path.read_text(encoding='utf-8-sig'))
     plan_version = plan.get('format_version', 1)
-    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4, 5}:
+    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4, 5, 6}:
         raise ValueError('Невідома версія редакційного плану.')
     for key in ('title', 'snapshot_at', 'audience', 'root_person_id', 'summary', 'decision'):
         if not plan.get(key):
@@ -331,6 +332,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     family_stories = plan.get('stories', [])
     items = sections + family_stories
     narrative = [part for item in items for part in story_passages(item)]
+    blocks = reader_blocks(plan)
+    narrative.extend(row for block in blocks for row in block.get('items', []))
     if plan.get('challenge'):
         narrative.append(plan['challenge'])
     if plan.get('summary_refs'):
@@ -438,6 +441,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             not all(isinstance(value, str) and value.strip() for value in quotes.values())):
         raise ValueError('source_quotes потребує непорожніх цитат для C-ID, які вже використані у звіті.')
     for part in narrative:
+        if 'when' in part and not (isinstance(part['when'], str) and part['when'].strip()):
+            raise ValueError('Для дати епізоду when потрібен непорожній підпис.')
         if 'quote_claim_id' in part and (part['quote_claim_id'] not in part.get('claim_ids', []) or
                                         part['quote_claim_id'] not in quotes):
             raise ValueError('quote_claim_id потребує дослівної цитати у source_quotes та посилання у цьому епізоді.')
@@ -523,7 +528,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                     raise ValueError('Потрібен точний URL кадру або причина його відсутності: ' + value)
             if plan_version >= 4:
                 view = figure.get('view')
-                if view not in {'page', 'spread', 'excerpt'} or not figure.get('row_locator', '').strip():
+                if view not in {'page', 'spread', 'excerpt', 'illustration'} or not figure.get('row_locator', '').strip():
                     raise ValueError('Укажіть view і row_locator з місцем запису на зображенні: ' + value)
                 if view == 'excerpt':
                     full = figure.get('original_path')
@@ -556,11 +561,14 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     pdfmetrics.registerFont(TTFont('Kit', str(font)))
     pdfmetrics.registerFont(TTFont('KitBold', str(bold_font or font)))
     pdfmetrics.registerFontFamily('Kit', normal='Kit', bold='KitBold', italic='Kit', boldItalic='KitBold')
-    ink, muted, teal = colors.HexColor('#18313c'), colors.HexColor('#51636b'), colors.HexColor('#126b69')
+    ink, muted, teal = colors.HexColor('#232c27'), colors.HexColor('#526157'), colors.HexColor('#285f4c')
+    book = BookPages()
     styles = {
         'body': ParagraphStyle('body', fontName='Kit', fontSize=11, leading=16, textColor=ink, spaceAfter=8),
         'small': ParagraphStyle('small', fontName='Kit', fontSize=8, leading=11, textColor=muted, spaceAfter=6),
-        'lead': ParagraphStyle('lead', fontName='Kit', fontSize=13, leading=19, textColor=ink, spaceAfter=12),
+        'lead': ParagraphStyle('lead', fontName='Kit', fontSize=12, leading=18, textColor=ink, backColor=colors.HexColor('#f1f6f1'),
+                               borderPadding=8, leftIndent=9, rightIndent=9, spaceBefore=9, spaceAfter=13),
+        'date': ParagraphStyle('date', fontName='KitBold', fontSize=10, leading=14, textColor=teal),
         'feature': ParagraphStyle('feature', fontName='KitBold', fontSize=21, leading=26, textColor=teal,
                                   spaceBefore=12, spaceAfter=10, keepWithNext=True),
         'quotation': ParagraphStyle('quotation', fontName='Kit', fontSize=14, leading=20, textColor=teal,
@@ -588,7 +596,10 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         return '<link href="' + escape(url, {'"': '&quot;'}) + '" color="#126b69">' + escape(label) + '</link>'
 
     def anchored(value, style, anchor):
-        return Paragraph('<a name="' + anchor + '"/>' + escape(value), styles[style])
+        if anchor.startswith(('chapter', 'plate', 'branchmap')) or anchor in {'story0', 'overview', 'archive'}:
+            book.titles[anchor] = value
+        mark = '<a name="' + anchor + '"/><onDraw name="bookPage" label="' + anchor + '"/>'
+        return Paragraph(mark + escape(value), styles[style])
 
     def evidence_markup(claim_id):
         claim = indexes['C'][claim_id]
@@ -602,26 +613,37 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         return ' / '.join(citations)
 
     cited = {}
-    def references(section):
-        # Лише прямо вибрані автором записи. Повний ланцюг обґрунтування доступний в HTML.
-        ids = section.get('claim_ids', [])
-        numbers = []
+    def reference_paragraph(section):
+        # Для посилання на сам зв’язок покажіть документи, на яких він тримається.
+        ids = section.get('claim_ids') or list(dict.fromkeys(cid for lid in section.get('link_ids', [])
+                                                              for cid in indexes['L'][lid]['claim_ids']))
+        destinations = {}
         for cid in ids:
             ident = indexes['C'][cid]['source_id']
             number, claims = cited.setdefault(ident, (len(cited) + 1, []))
             if cid not in claims:
                 claims.append(cid)
-            if number not in numbers:
-                numbers.append(number)
-        markup = [external_link('#note' + str(n), '[' + str(n) + ']') for n in sorted(numbers)]
-        if not markup:
+            matching = [plate_anchor(number, i) for i, (_, _, figure, _, _) in enumerate(prepared[ident][2])
+                        if cid in figure.get('claim_ids', [])]
+            for dest in matching or ['note' + str(number)]:
+                destinations[dest] = 'Д' + str(number)
+        if destinations:
+            paragraph = book.links(list(destinations.items()), styles['small'])
+        else:
+            markup = []
             for lid in section.get('link_ids', []):
                 edge = indexes['L'][lid]
                 names = ' і '.join(indexes['P'][pid]['display_name'] for pid in edge['person_ids'])
                 markup.append(external_link('index.html#' + link_anchors[lid], 'Джерела · ' + names))
-        if markup:
+            if not markup:
+                return
             paragraph = Paragraph(' '.join(markup), styles['small'])
-            paragraph.proof_ids = ids
+        paragraph.proof_ids = ids
+        return paragraph
+
+    def references(section):
+        paragraph = reference_paragraph(section)
+        if paragraph is not None:
             story.append(paragraph)
 
     def prose(value, style='body'):
@@ -632,8 +654,24 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     def plate_anchor(number, index):
         return 'plate' + str(number) + ('-' + str(index + 1) if index else '')
 
+    def plate_image(path):
+        # Браузер враховує EXIF. Для PDF застосовуємо ту саму орієнтацію,
+        # зберігаючи зареєстрований файл і його адресу в HTML.
+        from io import BytesIO
+        from PIL import Image as PILImage, ImageOps
+        with PILImage.open(path) as src:
+            if src.getexif().get(274, 1) == 1:
+                return Image(str(path))
+            data = BytesIO()
+            ImageOps.exif_transpose(src).convert('RGB').save(data, format='PNG')
+        data.seek(0)
+        pic = Image(data)
+        pic.filename = str(path)
+        return pic
+
     def tell(item):
         for part in story_passages(item):
+            start = len(story)
             prose(part['text'])
             cid = part.get('quote_claim_id')
             if cid:
@@ -646,6 +684,34 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                         anchor = plate_anchor(cited[sid][0], i)
                         story.append(Paragraph(external_link('#' + anchor, 'Побачити цей запис'), styles['small']))
                         break
+            if part.get('when'):
+                date_cell = para(part['when'].strip(), 'date')
+                episode = Table([[date_cell, story[start:]]], colWidths=[94, content_width-94],
+                                splitInRow=1, hAlign='LEFT', spaceAfter=4)
+                episode.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),
+                                             ('LINEABOVE',(0,0),(-1,0),0.4,colors.HexColor('#cedbcf')),
+                                             ('LEFTPADDING',(0,0),(0,0),0), ('TOPPADDING',(0,0),(-1,0),8)]))
+                episode.episode_date = part['when']
+                story[start:] = [episode]
+            if 'illustration' in part:
+                matches = [(path, fig) for cid in part.get('claim_ids', [])
+                           for path, _, fig, _, _ in prepared[indexes['C'][cid]['source_id']][2]
+                           if fig.get('view') == 'illustration' and fig['path'] == part['illustration']
+                           and cid in fig.get('claim_ids', [])]
+                if not matches:
+                    raise ValueError('Ілюстрація епізоду потребує відповідного C і перевіреного зображення з view=illustration.')
+                path, fig = matches[0]
+                if not fig.get('caption', '').strip():
+                    raise ValueError('Поясніть, кого або що показує ілюстрація епізоду.')
+                pic = plate_image(path)
+                pic.reader_alt = fig['caption']
+                scale = min(content_width / pic.imageWidth, 185 / pic.imageHeight, 1)
+                pic.drawWidth, pic.drawHeight = pic.imageWidth * scale, pic.imageHeight * scale
+                labels = [para(fig['caption'], 'caption'), para(fig['row_locator'] + ' · ' + fig['locator'], 'small'),
+                          para(fig['transcription'], 'body')]
+                if fig.get('translation'):
+                    labels.append(para(fig['translation'], 'body'))
+                story.append(KeepTogether([pic, *labels]))
 
     events = defaultdict(list)
     dated_marriages = set()
@@ -672,22 +738,29 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES)
 
     content_width = A4[0] - 112
+    def add_blocks(placement):
+        counts = [(len(tree.cards), 'людей на дереві'), (tree.generations, 'поколінь на схемі'),
+                  (stats['ancestors_supported_only'], 'предків із підтвердженим шляхом спорідненості')]
+        for block in blocks:
+            if block['placement'] == placement:
+                story.extend(compose_block(block, counts, content_width, styles, reference_paragraph))
+
     styles['masthead'] = ParagraphStyle('masthead', fontName='KitBold', fontSize=27, leading=33,
-                                        textColor=colors.white, spaceBefore=8, spaceAfter=10)
+                                        textColor=ink, spaceAfter=6)
     styles['mastmeta'] = ParagraphStyle('mastmeta', fontName='Kit', fontSize=10, leading=15,
-                                        textColor=colors.HexColor('#e2efe7'))
-    heading = [para('РОДИННА ІСТОРІЯ', 'mastmeta'), para(plan['title'], 'masthead')]
+                                        textColor=muted)
+    heading = [para(plan['title'], 'masthead')]
     if plan.get('subtitle'):
         heading.append(para(plan['subtitle'], 'mastmeta'))
     heading.append(para(plan['snapshot_at'] + '   ·   ' + indexes['P'][plan['root_person_id']]['display_name'], 'mastmeta'))
-    masthead = Table([[heading]], colWidths=[content_width], spaceAfter=18)
-    masthead.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#214e42')),
-                                  ('LEFTPADDING',(0,0),(-1,-1),20), ('RIGHTPADDING',(0,0),(-1,-1),20),
-                                  ('TOPPADDING',(0,0),(-1,-1),18), ('BOTTOMPADDING',(0,0),(-1,-1),18)]))
+    masthead = Table([[heading]], colWidths=[content_width], spaceAfter=8)
+    masthead.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
+                                  ('TOPPADDING',(0,0),(-1,-1),0), ('BOTTOMPADDING',(0,0),(-1,-1),4)]))
     masthead.family_heading = True
     story.append(masthead)
     prose(plan['summary'], 'lead')
     references(plan.get('summary_refs', {}))
+    add_blocks('opening')
     chapters = {}
     for section in sections:
         chapters.setdefault(section.get('branch', '').strip(), []).append(section)
@@ -700,21 +773,49 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             features[episode.get('branch', '').strip()].append(episode)
         for branch, episodes in features.items():
             chapters[branch] = episodes + chapters.get(branch, [])
-    add(f'Людей на дереві — {len(tree.cards)}. Поколінь на схемі — {tree.generations}.', 'small')
+    if not any(block['kind'] == 'figures' for block in blocks):
+        add(f'Людей на дереві — {len(tree.cards)}. Поколінь на схемі — {tree.generations}.', 'small')
     contents = [('Родинне дерево', 'overview')]
     chapter_ids = {branch: f'chapter{i}' for i, branch in enumerate(chapters)}
     for branch, items in chapters.items():
         contents.append((branch or items[0]['title'], chapter_ids[branch]))
     if prepared:
         contents.append(('Документи родини', 'archive'))
-    story.append(Paragraph(' · '.join(external_link('#' + dest, label) for label, dest in contents), styles['small']))
-    story.append(PageBreak())
+    has_guide = any(block['placement'] == 'guide' for block in blocks)
+    if has_guide:
+        story.append(PageBreak())
+    add('Де знайти у книжці', 'h2')
+    story.append(book.links([(dest, label) for label, dest in contents], styles['small']))
+    add_blocks('guide')
+    reader_tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES, compact=True)
+    # За порогом читабельності імен схема отримує альбомний аркуш.
+    wide_tree = min(content_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8
+    if wide_tree:
+        story.append(NextPageTemplate('map-wide'))
+    if wide_tree or not has_guide:
+        story.append(PageBreak())
     story.append(anchored('Родинне дерево', 'h1', 'overview'))
     add('Почніть зліва. Кожна наступна колонка веде до старшого покоління. Пунктир показує, де спорідненість ще перевіряють.')
-    reader_tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES, compact=True)
-    overview = reader_tree.overview(content_width, 410)
+    map_width = landscape(A4)[0] - 80 if wide_tree else content_width
+    overview = reader_tree.overview(map_width, 410)
     story.append(overview)
     story.append(Paragraph(external_link('tree.pdf', 'Відкрити велике дерево'), styles['small']))
+    if wide_tree:
+        if min(map_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8:
+            for i, panel in enumerate(tree_panels(plan['root_person_id'], links)):
+                stack, subset = [panel], []
+                while stack:
+                    node = stack.pop()
+                    subset.extend(parent.link for parent in node.parents)
+                    stack.extend(node.parents)
+                diagram = Tree(panel.person_id, indexes['P'], subset, events, STATUS, LEVELS, NATURES, compact=True)
+                title = 'Родинна гілка · ' + indexes['P'][panel.person_id]['display_name']
+                heading = anchored(title, 'h1', 'branchmap' + str(i))
+                view = diagram.overview(map_width, 410)
+                heading.print_only = view.print_only = True
+                story.extend([PageBreak(), heading, view])
+        story.extend([NextPageTemplate('text'), PageBreak()])
+    add_blocks('chapters')
     for branch, items in chapters.items():
         if branch:
             story.append(anchored(branch, 'h1', chapter_ids[branch]))
@@ -725,6 +826,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                 style = 'h2' if branch else 'h1'
                 add(section['title'], 'feature' if section is focus else style)
             tell(section)
+    add_blocks('closing')
     if plan.get('challenge'):
         add('Що залишається відкритим', 'h2')
         prose(plan['challenge']['text'])
@@ -741,21 +843,6 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         if len(story) >= 2 and isinstance(story[-1], PageBreak) and isinstance(story[-2], NextPageTemplate):
             del story[-2:]
         story.extend([NextPageTemplate(template), PageBreak()])
-
-    def plate_image(path):
-        # Браузер враховує EXIF. Для PDF застосовуємо ту саму орієнтацію,
-        # зберігаючи зареєстрований файл і його адресу в HTML.
-        from io import BytesIO
-        from PIL import Image as PILImage, ImageOps
-        with PILImage.open(path) as src:
-            if src.getexif().get(274, 1) == 1:
-                return Image(str(path))
-            data = BytesIO()
-            ImageOps.exif_transpose(src).convert('RGB').save(data, format='PNG')
-        data.seek(0)
-        pic = Image(data)
-        pic.filename = str(path)
-        return pic
 
     def figure_block(ident, path, detail_path, figure, exact_url, review, bookmark):
         loc = str(figure.get('locator') or indexes['S'][ident]['locator'])
@@ -777,7 +864,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             usable_width, usable_height = width - 60, height - 88
             title = para((figure.get('caption') or label) if raster == path else 'Збільшена частина кадру', 'h2')
             if bookmark and raster == path:
-                title = anchored(figure.get('caption') or label, 'h2', bookmark)
+                title = anchored('Д' + str(cited[ident][0]) + '. ' + (figure.get('caption') or label), 'h2', bookmark)
             row = (figure.get('row_locator') or loc) if raster == path else figure['detail_caption']
             position = para(loc + ' · ' + row if figure.get('caption') and row != loc else row, 'caption')
             transcription = para(transcript or 'Для цього попереднього видання транскрипцію не внесено.', 'body')
@@ -810,7 +897,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             source = indexes['S'][sid]
             viewer, general, images, item, original_url = prepared[sid]
             title = item.get('reader_title') or source['title']
-            intro = anchored(f'[{number}] {title}', 'h2', 'note' + str(number))
+            intro = anchored(f'Д{number}. {title}', 'h2', 'note' + str(number))
             rows_seen = {}
             for cid in cids:
                 for url, locator in targets(cid) or [('', indexes['C'][cid]['locator'])]:
@@ -818,12 +905,14 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             entries = [external_link(url, loc) if url else escape(loc) for url, loc in rows_seen]
             if not entries:
                 entries.append(escape(str(source['locator'])))
-            if images:
-                entries.append(external_link('#plate' + str(number), 'Переглянути зображення'))
-            elif viewer or original_url:
+            if not images and (viewer or original_url):
                 entries.append(external_link(viewer or original_url, 'Відкрити документ'))
             excerpts = [para('«' + quotes[cid] + '»') for cid in cids if cid in quotes]
-            story.append(KeepTogether([intro, *excerpts, Paragraph(' · '.join(entries), styles['small'])]))
+            notes = [intro, *excerpts, Paragraph(' · '.join(entries), styles['small'])]
+            if images:
+                notes.append(book.links([(plate_anchor(number, i), 'Переглянути зображення' if len(images) == 1
+                                          else 'Кадр ' + str(i+1)) for i in range(len(images))], styles['small']))
+            story.append(KeepTogether(notes))
         if not cited:
             story.append(Paragraph(external_link('index.html#evidence', 'Переглянути підстави родинних зв’язків'), styles['small']))
         for sid, (number, _) in cited.items():
@@ -916,17 +1005,23 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         doc = BaseDocTemplate(str(pdf), pagesize=A4, title=plan['title'], author='genealogy-kit')
         def footer(canvas, document):
             width, height = document.pageTemplate.pagesize
-            canvas.setFillColor(colors.HexColor('#fbfaf5') if document.pageTemplate.id == 'text' else colors.white)
+            if hasattr(canvas, 'setNamedCB'):
+                canvas.setNamedCB('bookPage', book.record)
+            else:
+                canvas.bookPage = book.record
+            canvas.setFillColor(colors.white)
             canvas.rect(0, 0, width, height, stroke=0, fill=1)
             canvas.setStrokeColor(colors.HexColor('#cad6ce'))
             canvas.line(50, 37, width-50, 37)
             canvas.setFont('Kit', 8)
             canvas.setFillColor(muted)
-            canvas.drawString(50, 25, 'Зріз ' + plan['snapshot_at'])
-            canvas.drawCentredString(width/2, 25, 'Родинне видання')
+            label = plan['title']
+            while canvas.stringWidth(label, 'Kit', 8) > width - 146:
+                label = label[:max(1, len(label) * 4 // 5)].rstrip() + '…'
+            canvas.drawString(50, 25, label)
             canvas.drawRightString(width - 50, 25, str(document.page))
         for name, size, side, vertical in [('text', A4, 50, 43), ('plate', A4, 24, 38),
-                                           ('plate-wide', landscape(A4), 24, 38),
+                                           ('plate-wide', landscape(A4), 24, 38), ('map-wide', landscape(A4), 34, 42),
                                            ('spread', A3, 24, 38), ('spread-wide', landscape(A3), 24, 38)]:
             frame = Frame(side, vertical, size[0]-2*side, size[1]-2*vertical, id=name)
             doc.addPageTemplates(PageTemplate(id=name, frames=[frame], pagesize=size, onPage=footer))
@@ -944,7 +1039,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                     hypotheses, fan, indexes['C'], claim_anchors, link_anchors, evidence_blocks)
         tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'], plan.get('subtitle'))
         story.append(colophon)
-        doc.build(story)
+        doc.multiBuild([book, *story])
         (staging / 'metrics.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if any(digest(path.read_bytes()) != before for path, before in input_hashes.items()):
             raise ValueError('Вхідний зріз змінився під час побудови; повторіть зі сталими даними.')
