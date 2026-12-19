@@ -38,7 +38,7 @@ class Tree:
     card_width = 248
     gap = 72
 
-    def __init__(self, root, people, links, events, status, levels, natures):
+    def __init__(self, root, people, links, events, status, levels, natures, *, compact=False):
         self.edges = []
         outgoing = defaultdict(list)
         incoming = defaultdict(list)
@@ -75,12 +75,18 @@ class Tree:
                 for segment in wrap(value, font, size, self.card_width - 26):
                     lines.append(Line(segment, size, color or ('#ffffff' if person == root else '#263c35'), font, url))
             add(people[person]['display_name'], 16, font='KitBold')
-            add(f'Покоління {depth[person]} · {person}', 10)
+            if not compact:
+                add(f'Покоління {depth[person]} · {person}', 10)
             ports = {}
             for edge in incoming[person]:
                 child = edge['roles']['child']
                 working = edge['status'] == 'accepted_working'
                 ports[edge['id']] = len(lines)
+                if compact:
+                    nature = natures[edge.get('relationship_nature', 'unspecified')]
+                    label = 'Ще перевіряємо' if working else 'Підтверджено джерелами'
+                    add(label + ' · ' + nature, 10)
+                    continue
                 add('Дитина · ' + people[child]['display_name'] + ' · ' + edge['id'], 10)
                 add(status[edge['status']], 11, '#81520c' if working else '#285a44', 'KitBold')
                 add(natures[edge.get('relationship_nature', 'unspecified')] + ' · впевненість ' +
@@ -89,7 +95,7 @@ class Tree:
                 entries = events.get((person, kind), [])
                 for value, url in entries:
                     add(label + ' · ' + value, color='#d5f4e9' if person == root else '#126b69', url=url)
-                if not entries and kind != 'marriage':
+                if not compact and not entries and kind != 'marriage':
                     add(label + ' · дата невідома', 10)
             offsets = []
             y = 12

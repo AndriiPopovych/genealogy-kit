@@ -248,14 +248,16 @@ class PDFTests(unittest.TestCase):
                 (self.root / 'data/links.json').write_text(json.dumps(links + [older], ensure_ascii=False))
                 pdf = build(self.root, 'family_report.json', 'exports/nature-' + nature, FONT)
                 text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
-                self.assertIn('Природа зв’язку: ' + label, text)
-                self.assertIn('Природа зв’язку: Біологічний', text)
+                html = (pdf.parent / 'index.html').read_text()
+                self.assertIn('Природа зв’язку: ' + label, html)
+                self.assertIn('Природа зв’язку: Біологічний', html)
+                self.assertIn(label, text)
                 self.assertIn('Мавра', text)  # Старша лінія лишається видимою й за контекстним містком.
                 stats = json.loads((pdf.parent / 'metrics.json').read_text())
                 family = nature in {'biological', 'adoptive'}
                 self.assertEqual(stats['ancestors_including_working'], 2 if family else 0)
                 self.assertEqual(stats['ancestry']['depth_including_working'], 2 if family else 0)
-                self.assertEqual(text.count('Контекстний перехід:'), 0 if family else 2)
+                self.assertEqual(html.count('Контекстний перехід:'), 0 if family else 2)
 
     def test_supported_aliases_and_bom_preserve_files_and_record_hashes(self):
         from pypdf import PdfReader
@@ -283,8 +285,9 @@ class PDFTests(unittest.TestCase):
                 before = {p.name: p.read_bytes() for p in (self.root / 'data').iterdir()}
                 pdf = build(self.root, 'family_report.json', 'exports/aliases-' + encoding, FONT)
                 text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
-                self.assertIn('Природа зв’язку: Природу не встановлено', text)
-                self.assertIn('Перевірено лише два вигадані акти', text)
+                html = (pdf.parent / 'index.html').read_text()
+                self.assertIn('Природу не встановлено', text)
+                self.assertIn('Перевірено лише два вигадані акти', html)
                 manifest = json.loads((pdf.parent / 'manifest.json').read_text())
                 for ref in manifest['record_refs']:
                     record = validator.index[ref['type']][ref['id']]
@@ -313,16 +316,21 @@ class PDFTests(unittest.TestCase):
         reader = PdfReader(pdf)
         text = '\n'.join(page.extract_text() for page in reader.pages)
         self.assertIn('Северин', text)
-        self.assertIn('Суперечності', text)
-        self.assertIn('Робочий зв’язок', text)
-        self.assertIn('Історії родини', text)
-        self.assertIn('Не включено до підрахунку', text)
+        first = reader.pages[0].extract_text()
+        self.assertIn('Три покоління під номером вісім', first)
+        self.assertIn('Ще перевіряємо', text)
+        self.assertLess(text.index('Що відомо про дитинство'), text.index('Два імені в актах'))
+        for term in ('SEARCH1', 'Рішення щодо зв’язків', 'Не включено до підрахунку', 'L1', 'C10'):
+            self.assertNotIn(term, text)
+        html = (pdf.parent / 'index.html').read_text()
+        self.assertIn('<details id="research-notes">', html)
+        self.assertIn('Суперечності', html)
         self.assertIn('Дослідження підготовлено за допомогою genealogy-kit.', text)
         annotations = [ref.get_object() for page in reader.pages for ref in page.get('/Annots', [])]
         self.assertTrue(any('/Dest' in a for a in annotations))
         self.assertTrue(any(a.get('/A', {}).get('/URI') == 'https://example.org/synthetic?frame=2' for a in annotations))
         self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_URL for a in annotations))
-        self.assertIn('Автоматичне розпізнавання (OCR)', text)
+        self.assertNotIn('Автоматичне розпізнавання (OCR)', text)
         self.assertTrue(any(a.get('/A', {}).get('/URI') == KIT_FEEDBACK_URL for a in annotations))
         manifest = json.loads((pdf.parent / 'manifest.json').read_text())
         self.assertEqual(manifest['local_status'], 'draft')
@@ -355,11 +363,10 @@ class PDFTests(unittest.TestCase):
             self.assertIn(key, text)
         self.assertNotIn('L2', text)  # Родинне коло лишається у звіті.
         report = PdfReader(out / 'report.pdf')
-        pages = {page.indirect_reference.idnum: page for page in report.pages}
-        first_tree = next(page for page in report.pages if 'Схема 1 ·' in page.extract_text())
-        self.assertIn('Далі → схема 2', first_tree.extract_text())
-        destinations = [link.get_object().get('/Dest') for link in first_tree.get('/Annots', [])]
-        self.assertTrue(any(dest and 'Схема 2 ·' in pages[dest[0].idnum].extract_text() for dest in destinations))
+        self.assertFalse(any('Схема 1 ·' in page.extract_text() for page in report.pages))
+        overview = next(page for page in report.pages if 'Почніть зліва' in page.extract_text())
+        urls = [a.get_object().get('/A', {}).get('/URI') for a in overview.get('/Annots', [])]
+        self.assertIn('tree.pdf', urls)
         manifest = json.loads((out / 'manifest.json').read_text())
         tree_entry = next(e for e in manifest['files'] if e['path'].endswith('/tree.pdf'))
         self.assertEqual(tree_entry['sha256'], hashlib.sha256((out / 'tree.pdf').read_bytes()).hexdigest())
@@ -406,6 +413,25 @@ class PDFTests(unittest.TestCase):
         self.assertTrue(any('«цитата з навчального акта»' in page.extract_text() for page in reader.pages))
         manifest = json.loads((result.parent / 'manifest.json').read_text())
         self.assertIn({'path': detail, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}, manifest['input_files'])
+
+    def test_interleaved_plan_keeps_branch_together_and_links_to_plates(self):
+        from pypdf import PdfReader
+        path = self.root / 'family_report.json'
+        plan = json.loads(path.read_text())
+        first, second, third = plan['sections']
+        plan['sections'] = [second, first, third]
+        path.write_text(json.dumps(plan))
+        pdf = build(self.root, 'family_report.json', 'exports/chapters', FONT)
+        reader = PdfReader(pdf)
+        body = ' '.join(page.extract_text() for page in reader.pages)
+        self.assertLess(body.index(second['title']), body.index(third['title']))
+        self.assertLess(body.index(third['title']), body.index(first['title']))
+        plates = {page.indirect_reference.idnum for page in reader.pages if page.images}
+        linked = {a.get_object()['/Dest'][0].idnum for page in reader.pages for a in page.get('/Annots', [])
+                  if a.get_object().get('/Dest')}
+        self.assertTrue(plates and plates <= linked)
+        self.assertNotIn(plan['decision']['reason'], body)
+        self.assertIn(plan['decision']['reason'], (pdf.parent / 'index.html').read_text())
 
     def test_reject_vertical_trim_and_keep_legacy_editions_readable(self):
         from PIL import Image

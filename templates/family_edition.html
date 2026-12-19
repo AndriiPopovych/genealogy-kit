@@ -8,6 +8,16 @@ header{background:#214e42;color:white;padding:clamp(1.2rem,4vw,2.4rem);margin:1r
 $interactive_style
 </style></head><body><nav aria-label="Матеріали дослідження"><a href="report.pdf">Звіт у PDF</a><a href="tree.pdf">Велике дерево у PDF</a><a href="#fan" id="fan-nav" hidden>Віялове дерево</a>$choices_nav</nav><main data-snapshot="$snapshot">$body$form</main>
 <script>
+function openEvidence() {
+  const target = document.getElementById(location.hash.slice(1));
+  const notes = target?.closest('details');
+  if (notes && !notes.open) {
+    notes.open = true;
+    target.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openEvidence);
+window.addEventListener('load', openEvidence);
 const scale = document.querySelector('#scale');
 scale.addEventListener('click', () => {
   const map = document.querySelector('.map');

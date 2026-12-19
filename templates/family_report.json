@@ -4,7 +4,7 @@
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
   "root_person_id": "<P-ID>",
-  "summary": "<Головний результат і його межі за C/L>",
+  "summary": "<Хто в центрі історії, що родина дізналася і яке питання лишилося>",
   "changes": "<Зміни проти датованого зрізу або перший зріз>",
   "decision": {
     "status": "continue",
@@ -25,5 +25,6 @@
   "challenge": null,
   "summary_refs": {},
   "subtitle": "",
-  "source_quotes": {}
+  "source_quotes": {},
+  "closing": ""
 }

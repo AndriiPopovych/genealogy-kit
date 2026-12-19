@@ -20,7 +20,7 @@ def paragraph_html(markup):
     return ElementTree.tostring(root, encoding='unicode', method='html')
 
 
-def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, claims, claim_anchors, link_anchors):
+def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, claims, claim_anchors, link_anchors, evidence_blocks):
     marks = defaultdict(list)
     figures = {}
 
@@ -40,7 +40,7 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
         collect(block)
 
     def proof_links(ids):
-        return ' '.join(f'<a class="proof" href="#{anchor}">Показати на скані · {escape(cid)}'
+        return ' '.join(f'<a class="proof" href="#{anchor}">Показати на скані · {escape(str(claims[cid]["locator"]))}'
                         + (f' ({n})' if len(marks[cid]) > 1 else '') + '</a>'
                         for cid in ids for n, anchor in enumerate(marks[cid], 1))
 
@@ -56,7 +56,7 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
             style = f'left:{100*x}%;top:{100*y}%;width:{100*(right-x)}%;height:{100*(bottom-y)}%'
             boxes.append(f'<span class="region" id="{anchor}" style="{style}" aria-hidden="true"></span>')
             buttons.append(f'<button type="button" data-mark="{anchor}" aria-pressed="false">'
-                           f'{escape(cid)} · {escape(claims[cid]["locator"])}{part}</button>')
+                           f'{escape(str(claims[cid]["locator"]))}{part}</button>')
         return ('<figure class="scan"><div class="scan-view"><a href="' + src + '">' + image +
                 ''.join(boxes) + '</a></div><div class="closeup" hidden aria-hidden="true"></div>'
                 '<div class="mark-controls">' + ''.join(buttons) +
@@ -87,6 +87,9 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
         return ''
 
     body = ''.join(render(block) for block in story)
+    if evidence_blocks:
+        body += ('<details id="research-notes"><summary>Як перевіряли спорідненість і читали джерела</summary>'
+                 + ''.join(render(block) for block in evidence_blocks) + '</details>')
     cards = []
     for link, question, explanation, citations in hypotheses:
         item = escape(link['id'], quote=True)
