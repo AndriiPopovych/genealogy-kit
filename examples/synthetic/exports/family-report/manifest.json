@@ -1,6 +1,6 @@
 {
   "snapshot_at": "2026-12-18",
-  "topic": "Два двори в історії Тихона",
+  "topic": "Батькове ім’я Тихона",
   "audience": "owner",
   "record_refs": [
     {
@@ -166,8 +166,16 @@
       "sha256": "128e2cbbf71bd88011250bd77d9aac7feb17117b93fc18cdd719fcffe789e123"
     },
     {
-      "path": "family_report.json",
-      "sha256": "b3753469ba67b2317c7c11dbbc37bafb5be7ae9d149dda8df114c7704eb35441"
+      "path": "edition/book.html",
+      "sha256": "956605c172b46d5379cb98f90307e2879b6a1b0c3c7e603186ef7a42bbba7c9a"
+    },
+    {
+      "path": "edition/book.pdf",
+      "sha256": "63dfd6461f701cbf6ec392b5b6d64dbdc52d9fa65a662aafc739b7a540445f23"
+    },
+    {
+      "path": "edition/evidence.json",
+      "sha256": "f9c9aab9bd4c8ae3d78520ecf10316b335c6fe672b08afa3f1a0aab15ec2c68e"
     },
     {
       "path": "originals/act-a.png",
@@ -181,7 +189,11 @@
   "files": [
     {
       "path": "exports/family-report/index.html",
-      "sha256": "a682a4b895a41a533cc9034d25ee7bdd6145fbe9e387a9b3278f57c1f7442abc"
+      "sha256": "956605c172b46d5379cb98f90307e2879b6a1b0c3c7e603186ef7a42bbba7c9a"
+    },
+    {
+      "path": "exports/family-report/materials.html",
+      "sha256": "b64b03ebcdd38a6b72df7b2e22952fa5fb4504572f9e6d5efb5d29edbb48e1b3"
     },
     {
       "path": "exports/family-report/metrics.json",
@@ -189,7 +201,7 @@
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "d1ecd29a2a01a55217dda6cc88d67fbbc377ab42ca9681e393754c869b5e40aa"
+      "sha256": "63dfd6461f701cbf6ec392b5b6d64dbdc52d9fa65a662aafc739b7a540445f23"
     },
     {
       "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
@@ -201,11 +213,11 @@
     },
     {
       "path": "exports/family-report/tree.pdf",
-      "sha256": "ab437f0d95e4e1a61028b37e83fc5c2edb7b48f60dc18da1032033c29849b31b"
+      "sha256": "0eb6353a722af5cb26b5332d2e5ab32de26d8ae13713a38c10627c27f8f097bd"
     }
   ],
   "privacy_revision": "owner-local",
   "local_status": "current",
   "deployed_status": "not_deployed",
-  "visual_qa": "20.12.2026 · Переглянуто всі сторінки, схему і плакат, обидва повні кадри та підписи. Звірено блоки, дати епізодів, друковані посилання, зміст і PDF-закладки. У Chromium перевірено таблицю гілок, навігацію, зображення та інтерактивне дерево за ширини 390 і 1280 пікселів."
+  "visual_qa": "Звірено три сторінки книжки, обидва навчальні кадри й транскрипції та дерево. Перевірено переходи до записів, підсвічування граф, перемикання гілок і верстку на екранах 390 та 1280 px."
 }

@@ -308,13 +308,26 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     rows = load(root, hashes=True)
     plan = json.loads(plan_path.read_text(encoding='utf-8-sig'))
     plan_version = plan.get('format_version', 1)
-    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4, 5, 6}:
+    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4, 5, 6, 7}:
         raise ValueError('Невідома версія редакційного плану.')
-    for key in ('title', 'snapshot_at', 'audience', 'root_person_id', 'summary', 'decision'):
+    authored = plan_version == 7
+    viewer_file = 'materials.html' if authored else 'index.html'
+    required = ('title', 'snapshot_at', 'audience', 'root_person_id')
+    if not authored:
+        required += ('summary', 'decision')
+    for key in required:
         if not plan.get(key):
             raise ValueError('У плані бракує ' + key)
-    decision = plan['decision']
-    if decision.get('status') not in DECISIONS or not decision.get('reason'):
+    if authored:
+        from authored_edition import manuscript_files, check_reader_links
+        if any(k in plan for k in ('summary', 'decision', 'sections', 'stories', 'reader_blocks', 'story_review', 'challenge', 'closing')):
+            raise ValueError('Передайте авторський текст у manuscript. Опис джерел не задає композицію.')
+        if not plan.get('claim_ids') and not plan.get('link_ids'):
+            raise ValueError('Вкажіть джерельні підстави рукопису в claim_ids або link_ids.')
+        handoff, local_references = manuscript_files(root, plan.get('manuscript'), local_file)
+        input_hashes.update({p: digest(p.read_bytes()) for p in handoff.values()})
+    decision = plan.get('decision', {})
+    if not authored and (decision.get('status') not in DECISIONS or not decision.get('reason')):
         raise ValueError('Потрібне рішення про продовження/зупинку з причиною.')
     if plan['audience'] != 'owner' and not all(plan.get('privacy_review', {}).get(k) for k in ('by', 'scope', 'date')):
         raise ValueError('Для іншої аудиторії потрібна перевірка вмісту й медіа: privacy_review by/scope/date.')
@@ -332,6 +345,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     family_stories = plan.get('stories', [])
     items = sections + family_stories
     narrative = [part for item in items for part in story_passages(item)]
+    if authored:
+        narrative.append(plan)
     blocks = reader_blocks(plan)
     narrative.extend(row for block in blocks for row in block.get('items', []))
     if plan.get('challenge'):
@@ -404,7 +419,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         cited_sources = {indexes['C'][cid]['source_id'] for cid in claim_ids}
         if documents.keys() - cited_sources:
             raise ValueError('Для кожного документа вкажіть його підставу у родинному тексті або дереві.')
-        if plan_version >= 5:
+        if 5 <= plan_version <= 6:
             focus = reviewed_focus(plan.get('story_review'), items, family_stories, indexes['C'],
                                    indexes['L'], related, evidence)
 
@@ -634,7 +649,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             for lid in section.get('link_ids', []):
                 edge = indexes['L'][lid]
                 names = ' і '.join(indexes['P'][pid]['display_name'] for pid in edge['person_ids'])
-                markup.append(external_link('index.html#' + link_anchors[lid], 'Джерела · ' + names))
+                markup.append(external_link(viewer_file + '#' + link_anchors[lid], 'Джерела · ' + names))
             if not markup:
                 return
             paragraph = Paragraph(' '.join(markup), styles['small'])
@@ -727,7 +742,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         urls = targets(cid)
         for url, loc in urls or [('', indexes['C'][cid]['locator'])]:
             value = label if url else label + ' · опис джерела, ' + str(loc)
-            events[event['person_id'], event['kind']].append((value, url or 'index.html#' + claim_anchors[cid]))
+            events[event['person_id'], event['kind']].append((value, url or viewer_file + '#' + claim_anchors[cid]))
     for edge in marriages:
         for person in tree_people.intersection(edge['person_ids']):
             if (edge['id'], person) in dated_marriages:
@@ -745,98 +760,103 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             if block['placement'] == placement:
                 story.extend(compose_block(block, counts, content_width, styles, reference_paragraph))
 
-    styles['masthead'] = ParagraphStyle('masthead', fontName='KitBold', fontSize=27, leading=33,
-                                        textColor=ink, spaceAfter=6)
-    styles['mastmeta'] = ParagraphStyle('mastmeta', fontName='Kit', fontSize=10, leading=15,
-                                        textColor=muted)
-    heading = [para(plan['title'], 'masthead')]
-    if plan.get('subtitle'):
-        heading.append(para(plan['subtitle'], 'mastmeta'))
-    heading.append(para(plan['snapshot_at'] + '   ·   ' + indexes['P'][plan['root_person_id']]['display_name'], 'mastmeta'))
-    masthead = Table([[heading]], colWidths=[content_width], spaceAfter=8)
-    masthead.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
-                                  ('TOPPADDING',(0,0),(-1,-1),0), ('BOTTOMPADDING',(0,0),(-1,-1),4)]))
-    masthead.family_heading = True
-    story.append(masthead)
-    prose(plan['summary'], 'lead')
-    references(plan.get('summary_refs', {}))
-    add_blocks('opening')
-    chapters = {}
-    for section in sections:
-        chapters.setdefault(section.get('branch', '').strip(), []).append(section)
-    if family_stories:
-        opening = family_stories[0]
-        story.append(anchored(opening['title'], 'feature' if opening is focus else 'h1', 'story0'))
-        tell(opening)
-        features = defaultdict(list)
-        for episode in family_stories[1:]:
-            features[episode.get('branch', '').strip()].append(episode)
-        for branch, episodes in features.items():
-            chapters[branch] = episodes + chapters.get(branch, [])
-    if not any(block['kind'] == 'figures' for block in blocks):
-        add(f'Людей на дереві — {len(tree.cards)}. Поколінь на схемі — {tree.generations}.', 'small')
-    contents = [('Родинне дерево', 'overview')]
-    chapter_ids = {branch: f'chapter{i}' for i, branch in enumerate(chapters)}
-    for branch, items in chapters.items():
-        contents.append((branch or items[0]['title'], chapter_ids[branch]))
-    if prepared:
-        contents.append(('Документи родини', 'archive'))
-    has_guide = any(block['placement'] == 'guide' for block in blocks)
-    if has_guide:
-        story.append(PageBreak())
-    add('Де знайти у книжці', 'h2')
-    story.append(book.links([(dest, label) for label, dest in contents], styles['small']))
-    add_blocks('guide')
-    reader_tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES, compact=True)
-    # За порогом читабельності імен схема отримує альбомний аркуш.
-    wide_tree = min(content_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8
-    if wide_tree:
-        story.append(NextPageTemplate('map-wide'))
-    if wide_tree or not has_guide:
-        story.append(PageBreak())
-    story.append(anchored('Родинне дерево', 'h1', 'overview'))
-    add('Почніть зліва. Кожна наступна колонка веде до старшого покоління. Пунктир показує, де спорідненість ще перевіряють.')
-    map_width = landscape(A4)[0] - 80 if wide_tree else content_width
-    overview = reader_tree.overview(map_width, 410)
-    story.append(overview)
-    story.append(Paragraph(external_link('tree.pdf', 'Відкрити велике дерево'), styles['small']))
-    if wide_tree:
-        if min(map_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8:
-            for i, panel in enumerate(tree_panels(plan['root_person_id'], links)):
-                stack, subset = [panel], []
-                while stack:
-                    node = stack.pop()
-                    subset.extend(parent.link for parent in node.parents)
-                    stack.extend(node.parents)
-                diagram = Tree(panel.person_id, indexes['P'], subset, events, STATUS, LEVELS, NATURES, compact=True)
-                title = 'Родинна гілка · ' + indexes['P'][panel.person_id]['display_name']
-                heading = anchored(title, 'h1', 'branchmap' + str(i))
-                view = diagram.overview(map_width, 410)
-                heading.print_only = view.print_only = True
-                story.extend([PageBreak(), heading, view])
-        story.extend([NextPageTemplate('text'), PageBreak()])
-    add_blocks('chapters')
-    for branch, items in chapters.items():
-        if branch:
-            story.append(anchored(branch, 'h1', chapter_ids[branch]))
-        for i, section in enumerate(items):
-            if not branch and i == 0:
-                story.append(anchored(section['title'], 'feature' if section is focus else 'h1', chapter_ids[branch]))
-            else:
-                style = 'h2' if branch else 'h1'
-                add(section['title'], 'feature' if section is focus else style)
-            tell(section)
-    add_blocks('closing')
-    if plan.get('challenge'):
-        add('Що залишається відкритим', 'h2')
-        prose(plan['challenge']['text'])
-        references(plan['challenge'])
-    if plan.get('closing'):
-        add('Куди веде пошук', 'h2')
-        prose(plan['closing'])
-    elif not plan.get('challenge') and decision.get('next_action'):
-        add('Куди веде пошук', 'h2')
-        prose(decision['next_action'])
+    if authored:
+        overview = tree.overview(content_width, 410)
+        story.append(anchored('Родинне дерево', 'h1', 'overview'))
+        story.append(overview)
+    else:
+        styles['masthead'] = ParagraphStyle('masthead', fontName='KitBold', fontSize=27, leading=33,
+                                            textColor=ink, spaceAfter=6)
+        styles['mastmeta'] = ParagraphStyle('mastmeta', fontName='Kit', fontSize=10, leading=15,
+                                            textColor=muted)
+        heading = [para(plan['title'], 'masthead')]
+        if plan.get('subtitle'):
+            heading.append(para(plan['subtitle'], 'mastmeta'))
+        heading.append(para(plan['snapshot_at'] + '   ·   ' + indexes['P'][plan['root_person_id']]['display_name'], 'mastmeta'))
+        masthead = Table([[heading]], colWidths=[content_width], spaceAfter=8)
+        masthead.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
+                                      ('TOPPADDING',(0,0),(-1,-1),0), ('BOTTOMPADDING',(0,0),(-1,-1),4)]))
+        masthead.family_heading = True
+        story.append(masthead)
+        prose(plan['summary'], 'lead')
+        references(plan.get('summary_refs', {}))
+        add_blocks('opening')
+        chapters = {}
+        for section in sections:
+            chapters.setdefault(section.get('branch', '').strip(), []).append(section)
+        if family_stories:
+            opening = family_stories[0]
+            story.append(anchored(opening['title'], 'feature' if opening is focus else 'h1', 'story0'))
+            tell(opening)
+            features = defaultdict(list)
+            for episode in family_stories[1:]:
+                features[episode.get('branch', '').strip()].append(episode)
+            for branch, episodes in features.items():
+                chapters[branch] = episodes + chapters.get(branch, [])
+        if not any(block['kind'] == 'figures' for block in blocks):
+            add(f'Людей на дереві — {len(tree.cards)}. Поколінь на схемі — {tree.generations}.', 'small')
+        contents = [('Родинне дерево', 'overview')]
+        chapter_ids = {branch: f'chapter{i}' for i, branch in enumerate(chapters)}
+        for branch, items in chapters.items():
+            contents.append((branch or items[0]['title'], chapter_ids[branch]))
+        if prepared:
+            contents.append(('Документи родини', 'archive'))
+        has_guide = any(block['placement'] == 'guide' for block in blocks)
+        if has_guide:
+            story.append(PageBreak())
+        add('Де знайти у книжці', 'h2')
+        story.append(book.links([(dest, label) for label, dest in contents], styles['small']))
+        add_blocks('guide')
+        reader_tree = Tree(plan['root_person_id'], indexes['P'], links, events, STATUS, LEVELS, NATURES, compact=True)
+        # За порогом читабельності імен схема отримує альбомний аркуш.
+        wide_tree = min(content_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8
+        if wide_tree:
+            story.append(NextPageTemplate('map-wide'))
+        if wide_tree or not has_guide:
+            story.append(PageBreak())
+        story.append(anchored('Родинне дерево', 'h1', 'overview'))
+        add('Почніть зліва. Кожна наступна колонка веде до старшого покоління. Пунктир показує, де спорідненість ще перевіряють.')
+        map_width = landscape(A4)[0] - 80 if wide_tree else content_width
+        overview = reader_tree.overview(map_width, 410)
+        story.append(overview)
+        story.append(Paragraph(external_link('tree.pdf', 'Відкрити велике дерево'), styles['small']))
+        if wide_tree:
+            if min(map_width / reader_tree.width, 410 / reader_tree.height) * 16 < 8:
+                for i, panel in enumerate(tree_panels(plan['root_person_id'], links)):
+                    stack, subset = [panel], []
+                    while stack:
+                        node = stack.pop()
+                        subset.extend(parent.link for parent in node.parents)
+                        stack.extend(node.parents)
+                    diagram = Tree(panel.person_id, indexes['P'], subset, events, STATUS, LEVELS, NATURES, compact=True)
+                    title = 'Родинна гілка · ' + indexes['P'][panel.person_id]['display_name']
+                    heading = anchored(title, 'h1', 'branchmap' + str(i))
+                    view = diagram.overview(map_width, 410)
+                    heading.print_only = view.print_only = True
+                    story.extend([PageBreak(), heading, view])
+            story.extend([NextPageTemplate('text'), PageBreak()])
+        add_blocks('chapters')
+        for branch, items in chapters.items():
+            if branch:
+                story.append(anchored(branch, 'h1', chapter_ids[branch]))
+            for i, section in enumerate(items):
+                if not branch and i == 0:
+                    story.append(anchored(section['title'], 'feature' if section is focus else 'h1', chapter_ids[branch]))
+                else:
+                    style = 'h2' if branch else 'h1'
+                    add(section['title'], 'feature' if section is focus else style)
+                tell(section)
+        add_blocks('closing')
+        if plan.get('challenge'):
+            add('Що залишається відкритим', 'h2')
+            prose(plan['challenge']['text'])
+            references(plan['challenge'])
+        if plan.get('closing'):
+            add('Куди веде пошук', 'h2')
+            prose(plan['closing'])
+        elif not plan.get('challenge') and decision.get('next_action'):
+            add('Куди веде пошук', 'h2')
+            prose(decision['next_action'])
 
     def new_sheet(template):
         # Послідовні ілюстрації використовують один розрив між ними.
@@ -914,7 +934,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                                           else 'Кадр ' + str(i+1)) for i in range(len(images))], styles['small']))
             story.append(KeepTogether(notes))
         if not cited:
-            story.append(Paragraph(external_link('index.html#evidence', 'Переглянути підстави родинних зв’язків'), styles['small']))
+            story.append(Paragraph(external_link(viewer_file + '#evidence', 'Переглянути підстави родинних зв’язків'), styles['small']))
         for sid, (number, _) in cited.items():
             for i, (path, detail_path, figure, url, review) in enumerate(prepared[sid][2]):
                 figure_block(sid, path, detail_path, figure, url, review, plate_anchor(number, i))
@@ -989,8 +1009,9 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     if plan.get('changes'):
         add('Зміни від попереднього видання', 'h2')
         prose(plan['changes'])
-    add(DECISIONS[decision['status']], 'h2')
-    prose(decision['reason'])
+    if decision:
+        add(DECISIONS[decision['status']], 'h2')
+        prose(decision['reason'])
     if decision.get('reopen_when'):
         prose(decision['reopen_when'])
     evidence_blocks = story
@@ -1035,11 +1056,18 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             evidence = ''.join('<p>' + paragraph_html(escape(indexes['C'][cid]['normalized_statement']) +
                                ' · ' + evidence_markup(cid)) + '</p>' for cid in edge['claim_ids'])
             hypotheses.append((edge, question['question'], question['for'] + ' ' + question['against'], evidence))
-        render_html(staging / 'index.html', plan, story + [colophon], overview, tree, assets,
+        render_html(staging / viewer_file, plan, story + [colophon], overview, tree, assets,
                     hypotheses, fan, indexes['C'], claim_anchors, link_anchors, evidence_blocks)
         tree.poster(staging / 'tree.pdf', plan['title'], plan['snapshot_at'], plan.get('subtitle'))
-        story.append(colophon)
-        doc.multiBuild([book, *story])
+        if authored:
+            for name, path in handoff.items():
+                dest = staging / name
+                dest.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(path, dest)
+            check_reader_links(staging, local_references)
+        else:
+            story.append(colophon)
+            doc.multiBuild([book, *story])
         (staging / 'metrics.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if any(digest(path.read_bytes()) != before for path, before in input_hashes.items()):
             raise ValueError('Вхідний зріз змінився під час побудови; повторіть зі сталими даними.')
@@ -1061,7 +1089,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
-    parser.add_argument('plan', help='Відносний до root шлях редакційного JSON-плану')
+    parser.add_argument('plan', help='Опис джерел авторського видання або збережений план попередньої версії')
     parser.add_argument('output', help='Нова папка exports/<назва>')
     parser.add_argument('--font', required=True, type=Path, help='Локальний TTF із українськими літерами')
     parser.add_argument('--bold-font', type=Path)

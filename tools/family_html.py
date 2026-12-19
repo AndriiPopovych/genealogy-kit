@@ -124,11 +124,18 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
                 + ''.join(cards) + '<label>Текст для агента<textarea id="handoff" readonly rows="7"></textarea></label>'
                 '<button type="button" id="copy" disabled>Скопіювати відповіді</button> <span role="status" id="feedback"></span></section>')
     templates = Path(__file__).resolve().parents[1] / 'templates'
-    template = (templates / 'family_edition.html').read_text(encoding='utf-8')
     # JSON у неактивному блоці. Навіть імена із закривальним тегом лишаються даними.
     payload = json.dumps(fan, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
-    from string import Template
-    path.write_text(Template(template).substitute(title=escape(plan['title']), snapshot=escape(plan['snapshot_at']),
-                    interactive=(templates / 'family_interactive.js').read_text(encoding='utf-8'),
-                    interactive_style=(templates / 'family_interactive.css').read_text(encoding='utf-8'),
-                    fan_data=payload, body=body, form=form, choices_nav='<a href="#choices">Робочі версії</a>' if cards else ''), encoding='utf-8')
+    css = (templates / 'family_interactive.css').read_text(encoding='utf-8')
+    js = (templates / 'family_interactive.js').read_text(encoding='utf-8')
+    nav = '<a href="index.html">До розповіді</a> ' if path.name == 'materials.html' else ''
+    if cards:
+        nav += '<a href="#choices">Робочі версії</a> '
+    path.write_text('<!doctype html><html lang="uk"><head><meta charset="utf-8">'
+                    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+                    escape(plan['title']) + '</title><style>' + css + '</style></head><body><nav>' + nav +
+                    '<a href="report.pdf">Звіт у PDF</a> <a href="tree.pdf">Велике дерево</a> '
+                    '<a href="#fan" id="fan-nav" hidden>Віялове дерево</a></nav><main data-snapshot="' +
+                    escape(plan['snapshot_at'], quote=True) + '">' + body + form + '</main>'
+                    '<script type="application/json" id="fan-data">' + payload + '</script>'
+                    '<script>' + js + '</script></body></html>', encoding='utf-8')

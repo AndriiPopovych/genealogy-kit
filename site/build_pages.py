@@ -44,9 +44,11 @@ def stage(dest):
             sha = hashlib.sha256(src.read_bytes()).hexdigest()
             (dest / (src.name + '.sha256')).write_text(sha + '\n', encoding='ascii')
         (dest / 'demo').mkdir()
-        for name in ('index.html', 'tree.pdf', 'report.pdf'):
+        for name in ('index.html', 'materials.html', 'tree.pdf', 'report.pdf'):
             shutil.copyfile(report / name, dest / 'demo' / name)
         shutil.copyfile(report / 'report.pdf', dest / 'report.pdf')
+        if (report / 'media').is_dir():
+            shutil.copytree(report / 'media', dest / 'demo' / 'media')
         for folder in (dest, dest / 'demo'):
             shutil.copytree(report / 'sources', folder / 'sources')
         print(info['version'], info['archive_sha256'], dest)

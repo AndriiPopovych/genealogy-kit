@@ -198,9 +198,49 @@ class PDFTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / 'research'
         shutil.copytree(ROOT / 'examples/synthetic', self.root)
+        shutil.copy2(ROOT / 'tests/fixtures/legacy-family-report.json', self.root / 'family_report.json')
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_authored_files_and_media_preserve_the_authors_composition(self):
+        edition = self.root / 'edition'
+        plan = json.loads((edition / 'evidence.json').read_text())
+        media = edition / 'media/layout.css'
+        media.parent.mkdir()
+        media.write_text('article { max-width: 42em; }')
+        plan['manuscript']['media'] = ['media/layout.css']
+        (edition / 'evidence.json').write_text(json.dumps(plan))
+        book = edition / 'book.html'
+        book.write_text(book.read_text().replace('</head>', '<link rel="stylesheet" href="media/layout.css"></head>'))
+        pdf = build(self.root, 'edition/evidence.json', 'exports/new-edition', FONT)
+        for src, name in ((book, 'index.html'), (edition / 'book.pdf', 'report.pdf'), (media, 'media/layout.css')):
+            self.assertEqual(src.read_bytes(), (pdf.parent / name).read_bytes())
+        companion = (pdf.parent / 'materials.html').read_text()
+        self.assertIn('id="fan"', companion)
+        self.assertIn('id="evidence"', companion)
+        self.assertTrue((pdf.parent / 'tree.pdf').is_file())
+        manifest = json.loads((pdf.parent / 'manifest.json').read_text())
+        for item in manifest['input_files'] + manifest['files']:
+            self.assertEqual(hashlib.sha256((self.root / item['path']).read_bytes()).hexdigest(), item['sha256'])
+
+    def test_authored_edition_rejects_old_composition_and_broken_links(self):
+        edition = self.root / 'edition'
+        path = edition / 'evidence.json'
+        plan = json.loads(path.read_text())
+        output = 'exports/invalid-edition'
+        path.write_text(json.dumps(dict(plan, reader_blocks=[])))
+        with self.assertRaisesRegex(ValueError, 'композицію'):
+            build(self.root, 'edition/evidence.json', output, FONT)
+        path.write_text(json.dumps(plan))
+        book = edition / 'book.html'
+        original = book.read_text()
+        for target, error in [('missing.png', 'локальний файл'), ('materials.html#absent', 'ціль переходу')]:
+            with self.subTest(target=target):
+                book.write_text(original.replace('materials.html#fan', target))
+                with self.assertRaisesRegex(ValueError, error):
+                    build(self.root, 'edition/evidence.json', output, FONT)
+                self.assertFalse((self.root / output).exists())
 
     def test_complete_tree_with_shared_ancestor_and_source_links(self):
         from pypdf import PdfReader

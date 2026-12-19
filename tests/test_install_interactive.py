@@ -106,7 +106,7 @@ class InteractiveTests(unittest.TestCase):
 
     def test_only_named_alternatives_and_evidence(self):
         path = ROOT / 'examples/synthetic'
-        plan = json.loads((path / 'family_report.json').read_text())
+        plan = json.loads((path / 'edition/evidence.json').read_text())
         idx = {k: {r['id']:r for r in json.loads((path / 'data' / (n+'.json')).read_text())}
                for k,n in [('C','claims'), ('P','people'), ('L','links')]}
         from build_family_pdf import STATUS, LEVELS, NATURES
@@ -122,7 +122,7 @@ class InteractiveTests(unittest.TestCase):
         self.assertNotIn('P4', view()['people'])
 
     def test_published_demo(self):
-        path = ROOT / 'examples/synthetic/exports/family-report/index.html'
+        path = ROOT / 'examples/synthetic/exports/family-report/materials.html'
         text = path.read_text()
         payload = json.loads(text.split('id="fan-data">')[1].split('</script>')[0])
         self.assertEqual(len(payload['edges']), 6)

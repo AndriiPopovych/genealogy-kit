@@ -1,3 +1,53 @@
+(() => {
+  function openEvidence() {
+    const target = document.getElementById(location.hash.slice(1));
+    const notes = target?.closest('details');
+    if (notes && !notes.open) {
+      notes.open = true;
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', openEvidence);
+  window.addEventListener('load', openEvidence);
+  const scale = document.querySelector('#scale');
+  scale.addEventListener('click', () => {
+    const map = document.querySelector('.map');
+    const zoom = map.classList.toggle('zoom');
+    map.style.setProperty('--map-width', Math.max(map.clientWidth * 1.8, map.querySelector('svg').viewBox.baseVal.width * 1.4) + 'px');
+    scale.setAttribute('aria-pressed', String(zoom));
+    scale.textContent = zoom ? 'Показати все дерево' : 'Збільшити дерево';
+  });
+  const choices = document.querySelector('#choices');
+  if (choices) {
+    const output = choices.querySelector('#handoff');
+    const copy = choices.querySelector('#copy');
+    const feedback = choices.querySelector('#feedback');
+    function update() {
+      const answers = [];
+      for (const card of choices.querySelectorAll('fieldset')) {
+        const choice = card.querySelector('select').value;
+        if (!choice) continue;
+        const note = card.querySelector('textarea').value.trim();
+        answers.push(card.dataset.link + ' · ' + card.querySelector('legend').textContent + '\n' + choice + (note ? '\nМоє пояснення: ' + note : ''));
+      }
+      output.value = answers.length ? [document.title + ' · ' + document.querySelector('main').dataset.snapshot, ...answers, 'Прошу звірити ці версії з джерелами й пояснити подальший крок.'].join('\n\n') : '';
+      copy.disabled = !answers.length;
+      feedback.textContent = '';
+    }
+    choices.addEventListener('input', update);
+    choices.addEventListener('change', update);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        feedback.textContent = 'Відповіді скопійовано.';
+      } catch {
+        output.focus(); output.select();
+        feedback.textContent = 'Текст виділено. Скопіюйте його через меню браузера або Ctrl+C / ⌘C.';
+      }
+    });
+    update();
+  }
+})();
 // Усі дані походять зі зрізу видання. Вибір гілки живе тільки в цій вкладці.
 (() => {
   const {root, people, edges, claims, links} = JSON.parse(document.getElementById('fan-data').textContent);
