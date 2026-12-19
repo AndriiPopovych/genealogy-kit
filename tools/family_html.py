@@ -73,7 +73,7 @@ def render_html(path, plan, story, overview, tree, assets, hypotheses, fan, clai
                     '<button type="button" id="scale" aria-pressed="false">Збільшити дерево</button><div class="map" tabindex="0">' + tree.svg() + '</div>')
         if isinstance(block, Paragraph):
             style = block.style.name
-            tag = {'masthead':'h1', 'title':'h1', 'h1':'h2', 'h2':'h3'}.get(style, 'p')
+            tag = {'masthead':'h1', 'title':'h1', 'h1':'h2', 'feature':'h2', 'h2':'h3', 'quotation':'blockquote'}.get(style, 'p')
             return (f'<{tag} class="{style}">' + paragraph_html(block.text)
                     + proof_links(getattr(block, 'proof_ids', [])) + f'</{tag}>')
         if isinstance(block, Image):

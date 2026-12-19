@@ -317,9 +317,9 @@ class PDFTests(unittest.TestCase):
         text = '\n'.join(page.extract_text() for page in reader.pages)
         self.assertIn('Северин', text)
         first = reader.pages[0].extract_text()
-        self.assertIn('Три покоління під номером вісім', first)
+        self.assertIn('Як звали Тихонового батька?', first)
         self.assertIn('Ще перевіряємо', text)
-        self.assertLess(text.index('Що відомо про дитинство'), text.index('Два імені в актах'))
+        self.assertLess(text.index('Три покоління під номером вісім'), text.index('Хто жив із Северином'))
         for term in ('SEARCH1', 'Рішення щодо зв’язків', 'Не включено до підрахунку', 'L1', 'C10'):
             self.assertNotIn(term, text)
         html = (pdf.parent / 'index.html').read_text()
@@ -413,6 +413,51 @@ class PDFTests(unittest.TestCase):
         self.assertTrue(any('«цитата з навчального акта»' in page.extract_text() for page in reader.pages))
         manifest = json.loads((result.parent / 'manifest.json').read_text())
         self.assertIn({'path': detail, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}, manifest['input_files'])
+
+    def test_editorial_review_and_episode_evidence(self):
+        path = self.root / 'family_report.json'
+        original = json.loads(path.read_text())
+        updates = [
+            (lambda p: p.pop('story_review'), 'story_review'),
+            (lambda p: p['story_review'].update(considered=[]), 'перечитали'),
+            (lambda p: p['story_review'].update(focus='Інша назва'), 'focus'),
+            (lambda p: p['story_review']['considered'][0].update(claim_ids=['C999']), 'родиною'),
+            (lambda p: p['story_review']['considered'][0].update(claim_ids=['C5']), 'ґрунтується'),
+            (lambda p: p['stories'][0]['passages'][0].update(quote_claim_id='C3'), 'quote_claim_id'),
+            (lambda p: p['stories'][0]['passages'][0].update(claim_ids=[]), 'claim_ids'),
+        ]
+        for change, message in updates:
+            plan = copy.deepcopy(original)
+            change(plan)
+            path.write_text(json.dumps(plan))
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                build(self.root, 'family_report.json', 'exports/check', FONT)
+
+        from pypdf import PdfReader
+        for mode in ('chapter', 'plain', 'legacy'):
+            with self.subTest(mode=mode):
+                plan = copy.deepcopy(original)
+                item = plan['stories'].pop()
+                item['branch'] = 'Материнська родина'
+                plan['sections'].insert(1, item)
+                if mode == 'plain':
+                    plan['story_review']['focus'] = None
+                if mode == 'legacy':
+                    plan.pop('story_review')
+                    plan['format_version'] = 4
+                    item.pop('passages')
+                    item.update(text='Короткий текст давнього плану.', claim_ids=['C2'])
+                path.write_text(json.dumps(plan))
+                pdf = build(self.root, 'family_report.json', 'exports/' + mode, FONT)
+                html = (pdf.parent / 'index.html').read_text()
+                self.assertEqual('<h2 class="feature">' in html, mode == 'chapter')
+                if mode == 'chapter':
+                    self.assertIn('<blockquote class="quotation">', html)
+                    self.assertIn('Побачити цей запис', html)
+                    self.assertNotIn(plan['story_review']['reason'], html)
+                    body = ' '.join(p.extract_text() for p in PdfReader(pdf).pages)
+                    self.assertNotIn(plan['story_review']['reason'], body)
+                    self.assertLess(body.index('Три покоління під номером вісім'), body.index(item['title']))
 
     def test_interleaved_plan_keeps_branch_together_and_links_to_plates(self):
         from pypdf import PdfReader

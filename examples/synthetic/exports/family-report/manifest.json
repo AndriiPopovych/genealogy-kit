@@ -167,7 +167,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "67956a7d14335cfd2d115cc81aa6521d135c452491884fdca7ec1880881b1367"
+      "sha256": "dbd01e9da13137da1917810b9b092e03a029cc87f90454a7cd6e41d15d7187d3"
     },
     {
       "path": "originals/act-a.png",
@@ -181,7 +181,7 @@
   "files": [
     {
       "path": "exports/family-report/index.html",
-      "sha256": "6374b3dfcd3cb7339f256555f74b1bc9b15c9a841e40d4c59670bb4396bb8cf8"
+      "sha256": "15c23c4e183d03cb5453de3c04c9a5f068347185c61c51e2343161bbbdb47292"
     },
     {
       "path": "exports/family-report/metrics.json",
@@ -189,7 +189,7 @@
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "06cac0d6862f95729ebcdebc329eef6ba298ab170c6c2eea785dd85d0a3e5f20"
+      "sha256": "d4eb77d69b1c2d5519fe135f3c43f2c115645419e5464d9cb4f1c50ebff5d383"
     },
     {
       "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
@@ -201,11 +201,11 @@
     },
     {
       "path": "exports/family-report/tree.pdf",
-      "sha256": "1cfe48d40d6e9ff89d4b80d0731078dd8b94ecddbf0334c73240786d9933f0a1"
+      "sha256": "7cfb53e4011f75e4cc019495b326d64b6d2c7ab8639af1ed280aa6a89fa0e97d"
     }
   ],
   "privacy_revision": "owner-local",
   "local_status": "current",
   "deployed_status": "not_deployed",
-  "visual_qa": "20.12.2026 · Звірено вступ, черговість глав, односторінковий огляд дерева, дві ілюстрації з рядками та розшифровками, номерні посилання й переходи HTML у Chromium при ширині 390 та 1280 пікселів."
+  "visual_qa": "20.12.2026 · Звірено три епізоди головної історії, цитату, родинну схему, великий плакат і обидва кадри з рядками та розшифровками. У Chromium перевірено внутрішні переходи й зображення за ширини 390 та 1280 пікселів."
 }

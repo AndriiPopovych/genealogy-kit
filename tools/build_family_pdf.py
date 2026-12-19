@@ -229,6 +229,56 @@ def check_full_height(full, excerpt):
         raise ValueError('Збережіть повну висоту оригіналу та його масштаб у вирізці.')
 
 
+def story_passages(item):
+    """Текст одним блоком або послідовність авторських епізодів із власними посиланнями."""
+    if 'passages' not in item:
+        return [item]
+    parts = item['passages']
+    if item.get('text') or item.get('claim_ids') or item.get('link_ids'):
+        raise ValueError('Для passages перенесіть текст і посилання у відповідні епізоди.')
+    if not isinstance(parts, list) or not parts or not all(isinstance(p, dict) and
+            isinstance(p.get('text'), str) and p['text'].strip() for p in parts):
+        raise ValueError('Кожен епізод passages потребує тексту.')
+    return parts
+
+
+def reviewed_focus(review, items, stories, claims, links, related, evidence):
+    """Перевіряє редакційний вибір. Службові нотатки залишаються в плані."""
+    if not isinstance(review, dict) or not isinstance(review.get('reason'), str) or not review['reason'].strip():
+        raise ValueError('story_review потребує пояснення редакційного вибору.')
+    ideas, focus = review.get('considered'), review.get('focus')
+    if not isinstance(ideas, list) or 'focus' not in review:
+        raise ValueError('У story_review зазначте розглянуті теми та focus або null.')
+    if not ideas and (evidence or any(related.intersection(c['subject_person_ids']) for c in claims.values())):
+        raise ValueError('У story_review зазначте, які родинні записи перечитали перед вибором сюжету.')
+    candidates = {}
+    for idea in ideas:
+        if not isinstance(idea, dict):
+            raise ValueError('Розглянута тема потребує назви й записів.')
+        title, ids = idea.get('title'), idea.get('claim_ids')
+        if not isinstance(title, str) or not title.strip() or title in candidates or not isinstance(ids, list) or not ids:
+            raise ValueError('Розглянута тема потребує окремої назви та claim_ids.')
+        for cid in ids:
+            if not isinstance(cid, str) or cid not in claims or not (cid in evidence or related.intersection(claims[cid]['subject_person_ids'])):
+                raise ValueError('Тема story_review потребує твердження, пов’язаного з родиною.')
+        candidates[title] = set(ids)
+    if focus is None:
+        if stories:
+            raise ValueError('Для виділеної історії зазначте focus у story_review.')
+        return None
+    selected = [item for item in items if item.get('title') == focus]
+    if not isinstance(focus, str) or focus not in candidates or len(selected) != 1:
+        raise ValueError('focus має називати одну розглянуту тему і відповідний розділ видання.')
+    used = set()
+    for part in story_passages(selected[0]):
+        used.update(part.get('claim_ids', []))
+        for lid in part.get('link_ids', []):
+            used.update(links[lid]['claim_ids'])
+    if not candidates[focus] <= used:
+        raise ValueError('Покажіть у вибраній історії документи, на яких ґрунтується редакційний вибір.')
+    return selected[0]
+
+
 def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     """Створює три формати. include_tree збережено для викликів попередніх версій."""
     # Залежність необов’язкова для решти комплекту.
@@ -257,7 +307,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     rows = load(root, hashes=True)
     plan = json.loads(plan_path.read_text(encoding='utf-8-sig'))
     plan_version = plan.get('format_version', 1)
-    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4}:
+    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4, 5}:
         raise ValueError('Невідома версія редакційного плану.')
     for key in ('title', 'snapshot_at', 'audience', 'root_person_id', 'summary', 'decision'):
         if not plan.get(key):
@@ -279,7 +329,10 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         claim_ids.update(link['claim_ids'])
     sections = plan.get('sections', [])
     family_stories = plan.get('stories', [])
-    narrative = sections + family_stories + ([plan['challenge']] if plan.get('challenge') else [])
+    items = sections + family_stories
+    narrative = [part for item in items for part in story_passages(item)]
+    if plan.get('challenge'):
+        narrative.append(plan['challenge'])
     if plan.get('summary_refs'):
         narrative.append(plan['summary_refs'])
     for section in narrative:
@@ -319,6 +372,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     documents = {item['source_id']: item for item in plan.get('documents', [])}
     if len(documents) != len(plan.get('documents', [])):
         raise ValueError('Повтор source_id у документах плану.')
+    focus = None
     if plan_version >= 4:
         # План може включати бічну рідню та відкриту версію, якщо в реєстрі є шлях до родини.
         selected_links = {ident for kind, ident in refs if kind == 'L'}
@@ -347,6 +401,9 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         cited_sources = {indexes['C'][cid]['source_id'] for cid in claim_ids}
         if documents.keys() - cited_sources:
             raise ValueError('Для кожного документа вкажіть його підставу у родинному тексті або дереві.')
+        if plan_version >= 5:
+            focus = reviewed_focus(plan.get('story_review'), items, family_stories, indexes['C'],
+                                   indexes['L'], related, evidence)
 
     for ident, item in documents.items():
         if plan_version >= 4:
@@ -380,6 +437,10 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     if (not isinstance(quotes, dict) or set(quotes) - claim_ids or
             not all(isinstance(value, str) and value.strip() for value in quotes.values())):
         raise ValueError('source_quotes потребує непорожніх цитат для C-ID, які вже використані у звіті.')
+    for part in narrative:
+        if 'quote_claim_id' in part and (part['quote_claim_id'] not in part.get('claim_ids', []) or
+                                        part['quote_claim_id'] not in quotes):
+            raise ValueError('quote_claim_id потребує дослівної цитати у source_quotes та посилання у цьому епізоді.')
     # Сталі безпечні внутрішні імена; ID джерела не вставляється в PDF markup.
     anchors = {ident: 'source' + str(n) for n, ident in enumerate(sorted(source_ids))}
     claim_anchors = {ident: 'claim' + str(n) for n, ident in enumerate(sorted(claim_ids))}
@@ -500,6 +561,10 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         'body': ParagraphStyle('body', fontName='Kit', fontSize=11, leading=16, textColor=ink, spaceAfter=8),
         'small': ParagraphStyle('small', fontName='Kit', fontSize=8, leading=11, textColor=muted, spaceAfter=6),
         'lead': ParagraphStyle('lead', fontName='Kit', fontSize=13, leading=19, textColor=ink, spaceAfter=12),
+        'feature': ParagraphStyle('feature', fontName='KitBold', fontSize=21, leading=26, textColor=teal,
+                                  spaceBefore=12, spaceAfter=10, keepWithNext=True),
+        'quotation': ParagraphStyle('quotation', fontName='Kit', fontSize=14, leading=20, textColor=teal,
+                                    leftIndent=18, rightIndent=14, spaceBefore=4, spaceAfter=6),
         'tile_value': ParagraphStyle('tile_value', fontName='KitBold', fontSize=19, leading=22, textColor=teal, spaceAfter=4),
         'caption': ParagraphStyle('caption', fontName='KitBold', fontSize=9, leading=12, textColor=ink, spaceBefore=4, spaceAfter=5),
         'title': ParagraphStyle('title', fontName='KitBold', fontSize=25, leading=31, textColor=ink, spaceAfter=18),
@@ -564,6 +629,24 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             if part.strip():
                 add(part.strip(), style)
 
+    def plate_anchor(number, index):
+        return 'plate' + str(number) + ('-' + str(index + 1) if index else '')
+
+    def tell(item):
+        for part in story_passages(item):
+            prose(part['text'])
+            cid = part.get('quote_claim_id')
+            if cid:
+                add('«' + quotes[cid] + '»', 'quotation')
+            references(part)
+            if cid:
+                sid = indexes['C'][cid]['source_id']
+                for i, (_, _, figure, _, _) in enumerate(prepared[sid][2]):
+                    if cid in figure['claim_ids']:
+                        anchor = plate_anchor(cited[sid][0], i)
+                        story.append(Paragraph(external_link('#' + anchor, 'Побачити цей запис'), styles['small']))
+                        break
+
     events = defaultdict(list)
     dated_marriages = set()
     for event in milestones:
@@ -610,9 +693,8 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         chapters.setdefault(section.get('branch', '').strip(), []).append(section)
     if family_stories:
         opening = family_stories[0]
-        story.append(anchored(opening['title'], 'h1', 'story0'))
-        prose(opening['text'])
-        references(opening)
+        story.append(anchored(opening['title'], 'feature' if opening is focus else 'h1', 'story0'))
+        tell(opening)
         features = defaultdict(list)
         for episode in family_stories[1:]:
             features[episode.get('branch', '').strip()].append(episode)
@@ -638,11 +720,11 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             story.append(anchored(branch, 'h1', chapter_ids[branch]))
         for i, section in enumerate(items):
             if not branch and i == 0:
-                story.append(anchored(section['title'], 'h1', chapter_ids[branch]))
+                story.append(anchored(section['title'], 'feature' if section is focus else 'h1', chapter_ids[branch]))
             else:
-                add(section['title'], 'h2' if branch else 'h1')
-            prose(section['text'])
-            references(section)
+                style = 'h2' if branch else 'h1'
+                add(section['title'], 'feature' if section is focus else style)
+            tell(section)
     if plan.get('challenge'):
         add('Що залишається відкритим', 'h2')
         prose(plan['challenge']['text'])
@@ -746,7 +828,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
             story.append(Paragraph(external_link('index.html#evidence', 'Переглянути підстави родинних зв’язків'), styles['small']))
         for sid, (number, _) in cited.items():
             for i, (path, detail_path, figure, url, review) in enumerate(prepared[sid][2]):
-                figure_block(sid, path, detail_path, figure, url, review, 'plate' + str(number) if i == 0 else '')
+                figure_block(sid, path, detail_path, figure, url, review, plate_anchor(number, i))
         if len(story) >= 2 and isinstance(story[-2], NextPageTemplate) and isinstance(story[-1], PageBreak):
             del story[-2:]
     reader_story = story

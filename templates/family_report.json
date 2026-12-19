@@ -1,5 +1,5 @@
 {
-  "format_version": 4,
+  "format_version": 5,
   "title": "<Тема дослідження>",
   "snapshot_at": "<YYYY-MM-DD>",
   "audience": "owner",
@@ -11,6 +11,11 @@
     "reason": "<Підстава рішення за research_control.md>",
     "next_action": "<Наступна перспективна перевірка або порожньо>",
     "reopen_when": "<Умова повернення до відкладених напрямів або порожньо>"
+  },
+  "story_review": {
+    "considered": [],
+    "focus": null,
+    "reason": ""
   },
   "stories": [],
   "sections": [],
