@@ -167,7 +167,7 @@
     },
     {
       "path": "family_report.json",
-      "sha256": "698ea49b58c6a49c3db170ca9c3933332a531b565901541da159339ce63a891d"
+      "sha256": "b5a17904982e558592c698308bceb427fcc942c83cf841caa4404eaf051562c5"
     },
     {
       "path": "originals/act-a.png",
@@ -181,7 +181,7 @@
   "files": [
     {
       "path": "exports/family-report/index.html",
-      "sha256": "a3f246c73d4e3a8f6e57709c27afe8d38c56ac25a7af0184c9c711b7f2b1a7de"
+      "sha256": "3b4ebedeb71926f0513392813f40e6d52ab23abac446124ff42251482be673c1"
     },
     {
       "path": "exports/family-report/metrics.json",
@@ -189,7 +189,7 @@
     },
     {
       "path": "exports/family-report/report.pdf",
-      "sha256": "8458da36a621424d88c847e923f9d9f03183797eeba385c1b66e738c04835de3"
+      "sha256": "c5fbce89f024742852b87c7b102e062e7e1b8a7f6f3d388404f4fa86562a560e"
     },
     {
       "path": "exports/family-report/sources/d1877341638af8f6da79850bf7f89c17ce378a3c5d2ee5ecf5e66475290dd466.png",
@@ -201,11 +201,11 @@
     },
     {
       "path": "exports/family-report/tree.pdf",
-      "sha256": "7c00192d0052b2bdb1c10f0f4fef3a15469bb878dc31e66b376791b1b8bcb907"
+      "sha256": "a95f68fd17eff167b0d9d2cfe852e0fe848ef85b5bbd0b2e0b270d4606733df4"
     }
   ],
   "privacy_revision": "owner-local",
-  "local_status": "draft",
+  "local_status": "current",
   "deployed_status": "not_deployed",
-  "visual_qa": "pending: перевірити всі сторінки й посилання перед передаванням"
+  "visual_qa": "20.12.2026 · Перевірено 11 сторінок звіту, дерево, рядки L01–L04 і L01–L02 з оригіналами, підписами та C/L. Перевірено позначки і масштабування HTML у Chromium при ширині 390 і 1280 пікселів."
 }

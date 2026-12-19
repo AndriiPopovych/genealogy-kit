@@ -373,8 +373,11 @@ class PDFTests(unittest.TestCase):
         detail = 'working/act-a-detail.png'
         target = self.root / detail
         target.parent.mkdir(exist_ok=True)
-        shutil.copyfile(self.root / figure['path'], target)
-        figure.update(detail_path=detail, detail_caption='Збільшений рядок з акта A')
+        from PIL import Image
+        with Image.open(self.root / figure['path']) as full:
+            full.crop((0, 0, 1000, full.height)).save(target)
+        figure.update(view='spread', detail_path=detail, detail_caption='Ліва частина акта, рядки L01–L04',
+                      detail_transcription=figure['transcription'], detail_translation='Навчальний переклад.')
         plan['source_quotes'] = {'C2': 'цитата з навчального акта'}
         plan_path.write_text(json.dumps(plan, ensure_ascii=False))
         with self.assertRaisesRegex(ValueError, 'не зареєстровано'):
@@ -384,18 +387,71 @@ class PDFTests(unittest.TestCase):
         sources = json.loads(sources_path.read_text())
         source = next(s for s in sources if s['id'] == plan['documents'][0]['source_id'])
         source_file = next(f for f in source['files'] if f['path'] == figure['path'])
-        source['files'].append(dict(source_file, path=detail))
+        source['files'].append(dict(source_file, path=detail, bytes=target.stat().st_size, sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
         sources_path.write_text(json.dumps(sources, ensure_ascii=False))
         result = build(self.root, 'family_report.json', 'exports/with-detail', FONT)
         reader = PdfReader(result)
         pages = [page for page in reader.pages if figure['detail_caption'] in page.extract_text()]
         self.assertEqual(len(pages), 1)
-        self.assertEqual(len(list(pages[0].images)), 1)  # Два розміщення одного вбудованого зображення.
-        self.assertEqual(pages[0].get_contents().get_data().count(b' Do'), 2)
-        self.assertIn(figure['locator'], pages[0].extract_text())
+        self.assertEqual(len(list(pages[0].images)), 1)
+        self.assertIn('Навчальний переклад.', pages[0].extract_text())
+        spread = next(page for page in reader.pages if page.images and figure['row_locator'] in page.extract_text())
+        self.assertGreater(spread.mediabox.width, 1150)  # Окремий альбомний A3.
+        self.assertIn(figure['locator'], spread.extract_text())
+        for page in (spread, pages[0]):
+            self.assertIn('Транскрипція', page.extract_text())
+            self.assertIn('ступінь не зазначено.', page.extract_text())
+        html = (result.parent / 'index.html').read_text()
+        self.assertIn('Навчальний переклад.', html)
         self.assertTrue(any('«цитата з навчального акта»' in page.extract_text() for page in reader.pages))
         manifest = json.loads((result.parent / 'manifest.json').read_text())
         self.assertIn({'path': detail, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}, manifest['input_files'])
+
+    def test_reject_vertical_trim_and_keep_legacy_editions_readable(self):
+        from PIL import Image
+        from pypdf import PdfReader
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        figure = plan['documents'][0]['images'][0]
+        crop = 'originals/trimmed.png'
+        with Image.open(self.root / figure['path']) as full:
+            full.crop((0, 2, full.width, full.height)).save(self.root / crop)
+        sources_path = self.root / 'data/sources.json'
+        sources = json.loads(sources_path.read_text())
+        source = next(s for s in sources if s['id'] == 'S2')
+        file = next(f for f in source['files'] if f['path'] == figure['path'])
+        source['files'].append(dict(file, path=crop, bytes=(self.root / crop).stat().st_size, sha256=hashlib.sha256((self.root / crop).read_bytes()).hexdigest()))
+        sources_path.write_text(json.dumps(sources))
+        figure.update(view='excerpt', path=crop)
+        plan_path.write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, 'повну висоту'):
+            build(self.root, 'family_report.json', 'exports/bad-crop', FONT)
+        self.assertFalse((self.root / 'exports/bad-crop').exists())
+        plan['format_version'] = 3
+        figure.pop('row_locator')
+        figure.pop('view')
+        plan_path.write_text(json.dumps(plan))
+        pdf = build(self.root, 'family_report.json', 'exports/legacy', FONT)
+        self.assertTrue(any(page.images and 'Транскрипція' in page.extract_text() for page in PdfReader(pdf).pages))
+
+    def test_documents_and_claims_need_a_family_connection(self):
+        plan_path = self.root / 'family_report.json'
+        plan = json.loads(plan_path.read_text())
+        plan['documents'].append({'source_id': 'S4', 'unillustrated_reason': 'Умовний запис'})
+        plan_path.write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, 'підставу у родинному тексті'):
+            build(self.root, 'family_report.json', 'exports/unrelated-doc', FONT)
+        plan['documents'].pop()
+        claims_path = self.root / 'data/claims.json'
+        claims = json.loads(claims_path.read_text())
+        # P4 є альтернативою, підставу якої вже наведено в L1. Інший акт про P4
+        # не стає родинною подією через сам збіг імені.
+        claims.append(dict(claims[0], id='C99', subject_person_ids=['P4']))
+        claims_path.write_text(json.dumps(claims))
+        plan['sections'].append(dict(title='Стороння подія', text='Навчальний запис.', claim_ids=['C99']))
+        plan_path.write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, 'поза родиною'):
+            build(self.root, 'family_report.json', 'exports/unrelated-claim', FONT)
 
     def test_each_figure_has_its_exact_page_link(self):
         from pypdf import PdfReader
@@ -434,6 +490,7 @@ class PDFTests(unittest.TestCase):
             ('перевірка повноти', {'locator': ''}),
             ('точний URL кадру', {'no_viewer_reason': '', 'original_path': ''}),
             ('транскрипція', {'transcription': ' '}),
+            ('row_locator', {'row_locator': ''}),
             ('іншого джерела', {'claim_ids': ['C3']}),
         ]
         for message, change in changes:

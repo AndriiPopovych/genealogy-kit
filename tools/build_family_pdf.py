@@ -217,6 +217,18 @@ def web_url(value):
     return value
 
 
+def check_full_height(full, excerpt):
+    """Звіряє розміри зареєстрованих растрів. Межі граф і текст звіряють на оригіналі."""
+    from PIL import Image, ImageOps
+    if full.suffix.lower() not in {'.png', '.jpg', '.jpeg'}:
+        raise ValueError('Для звірки висоти вирізки потрібне зображення повного кадру.')
+    with Image.open(full) as src, Image.open(excerpt) as part:
+        width, height = ImageOps.exif_transpose(src).size
+        part_width, part_height = ImageOps.exif_transpose(part).size
+    if height != part_height or part_width > width:
+        raise ValueError('Збережіть повну висоту оригіналу та його масштаб у вирізці.')
+
+
 def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     """Створює три формати. include_tree збережено для викликів попередніх версій."""
     # Залежність необов’язкова для решти комплекту.
@@ -224,11 +236,11 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     from family_interactive import fan_data, image_regions
     from family_html import render_html, paragraph_html
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.pagesizes import A3, A4, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle, Image, KeepTogether
+    from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, NextPageTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle, Image, KeepTogether
 
     root = Path(root).resolve()
     plan_path = local_file(root, Path(plan_path).as_posix())
@@ -245,7 +257,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     rows = load(root, hashes=True)
     plan = json.loads(plan_path.read_text(encoding='utf-8-sig'))
     plan_version = plan.get('format_version', 1)
-    if type(plan_version) is not int or plan_version not in {1, 2, 3}:
+    if type(plan_version) is not int or plan_version not in {1, 2, 3, 4}:
         raise ValueError('Невідома версія редакційного плану.')
     for key in ('title', 'snapshot_at', 'audience', 'root_person_id', 'summary', 'decision'):
         if not plan.get(key):
@@ -307,7 +319,44 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     documents = {item['source_id']: item for item in plan.get('documents', [])}
     if len(documents) != len(plan.get('documents', [])):
         raise ValueError('Повтор source_id у документах плану.')
+    if plan_version >= 4:
+        # План може включати бічну рідню та відкриту версію, якщо в реєстрі є шлях до родини.
+        selected_links = {ident for kind, ident in refs if kind == 'L'}
+        neighbors = defaultdict(set)
+        for edge in rows['links']:
+            if edge['status'] == 'rejected':
+                continue
+            if edge['status'] in {'supported', 'accepted_working'} or edge['id'] in selected_links:
+                for pid in edge['person_ids']:
+                    neighbors[pid].update(edge['person_ids'])
+        related = {plan['root_person_id']}
+        frontier = deque(related)
+        while frontier:
+            adjacent = neighbors[frontier.popleft()] - related
+            related.update(adjacent)
+            frontier.extend(adjacent)
+        evidence = set()
+        for lid in selected_links:
+            edge = indexes['L'][lid]
+            if not related.issuperset(edge['person_ids']):
+                raise ValueError('Зв’язок поза родиною у плані: ' + lid)
+            evidence.update(edge['claim_ids'])
+        for cid in claim_ids - evidence:
+            if not related.intersection(indexes['C'][cid]['subject_person_ids']):
+                raise ValueError('Твердження поза родиною у плані: ' + cid)
+        cited_sources = {indexes['C'][cid]['source_id'] for cid in claim_ids}
+        if documents.keys() - cited_sources:
+            raise ValueError('Для кожного документа вкажіть його підставу у родинному тексті або дереві.')
+
     for ident, item in documents.items():
+        if plan_version >= 4:
+            illustrated = set(item.get('claim_urls', {}))
+            for figure in item.get('images', []):
+                if not figure.get('claim_ids'):
+                    raise ValueError('Зображення потребує твердження з родинної розповіді або дерева.')
+                illustrated.update(figure['claim_ids'])
+            if illustrated - claim_ids:
+                raise ValueError('Зображення або адреса стосується твердження поза родинним текстом і деревом.')
         for cid, url in item.get('claim_urls', {}).items():
             if indexes['C'][cid]['source_id'] != ident or not web_url(url):
                 raise ValueError('Посилання на запис потребує перевіреної адреси й твердження цього джерела.')
@@ -411,6 +460,20 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                     raise ValueError('Дата перевірки зображення має бути YYYY-MM-DD: ' + value)
                 if not exact_url and not figure.get('no_viewer_reason', '').strip():
                     raise ValueError('Потрібен точний URL кадру або причина його відсутності: ' + value)
+            if plan_version >= 4:
+                view = figure.get('view')
+                if view not in {'page', 'spread', 'excerpt'} or not figure.get('row_locator', '').strip():
+                    raise ValueError('Укажіть view і row_locator з місцем запису на зображенні: ' + value)
+                if view == 'excerpt':
+                    full = figure.get('original_path')
+                    if full not in registered:
+                        raise ValueError('Для вирізки потрібен зареєстрований повний кадр original_path.')
+                    original(figure, registered)
+                    check_full_height(local_file(root, full), path)
+                if detail_path:
+                    if not figure.get('detail_transcription', '').strip():
+                        raise ValueError('Для додаткової вирізки потрібна власна detail_transcription.')
+                    check_full_height(path, detail_path)
             regions[ident, path] = image_regions(figure, path, detail_path)
             images.append((path, detail_path, figure, exact_url, review))
         prepared[ident] = (viewer_url, source_url, images, item, document_target)
@@ -602,35 +665,70 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
         add(plan['challenge']['text'])
         references(plan['challenge'])
 
+    def new_sheet(template):
+        # Послідовні ілюстрації використовують один розрив між ними.
+        if len(story) >= 2 and isinstance(story[-1], PageBreak) and isinstance(story[-2], NextPageTemplate):
+            del story[-2:]
+        story.extend([NextPageTemplate(template), PageBreak()])
+
+    def plate_image(path):
+        # Браузер враховує EXIF. Для PDF застосовуємо ту саму орієнтацію,
+        # зберігаючи зареєстрований файл і його адресу в HTML.
+        from io import BytesIO
+        from PIL import Image as PILImage, ImageOps
+        with PILImage.open(path) as src:
+            if src.getexif().get(274, 1) == 1:
+                return Image(str(path))
+            data = BytesIO()
+            ImageOps.exif_transpose(src).convert('RGB').save(data, format='PNG')
+        data.seek(0)
+        pic = Image(data)
+        pic.filename = str(path)
+        return pic
+
     def figure_block(ident, path, detail_path, figure, exact_url, review):
-        limit = 340
-        detail_block = []
-        if detail_path:
-            detail = Image(str(detail_path))
-            scale = min(content_width / detail.imageWidth, 140 / detail.imageHeight, 1)
-            detail.drawWidth, detail.drawHeight = detail.imageWidth * scale, detail.imageHeight * scale
-            limit -= detail.drawHeight
-            detail_block = [detail, para(figure['detail_caption'], 'small')]
-        pic = Image(str(path))
-        pic.regions = regions[ident, path]
-        factor = min(content_width / pic.imageWidth, limit / pic.imageHeight, 1)
-        pic.drawWidth, pic.drawHeight = pic.imageWidth * factor, pic.imageHeight * factor
         loc = str(figure.get('locator') or indexes['S'][ident]['locator'])
-        block = [para(loc, 'caption'), pic, Spacer(1, 6)]
-        block.append(para('Транскрипція', 'caption'))
-        block.append(para(figure.get('transcription') or 'Для цього попереднього видання транскрипцію не внесено.', 'small'))
-        block.extend(detail_block)
-        if exact_url:
-            block.append(Paragraph(external_link(exact_url, 'Відкрити оригінал · ' + loc), styles['small']))
-        else:
-            block.append(para(figure.get('no_viewer_reason') or 'Точну адресу кадру не зафіксовано.', 'small'))
-        if not review.get('complete'):
-            block.append(para('Повноту рядка ще потрібно засвідчити.', 'small'))
-        story.append(KeepTogether(block))
+        plates = [(path, loc, figure.get('transcription'), figure.get('translation'))]
+        if detail_path:
+            plates.append((detail_path, figure['detail_caption'], figure.get('detail_transcription'),
+                           figure.get('detail_translation')))
+        for raster, label, transcript, translation in plates:
+            pic = plate_image(raster)
+            if raster == path:
+                pic.regions = regions[ident, path]
+            wide = pic.imageWidth > pic.imageHeight
+            spread = raster == path and figure.get('view') == 'spread'
+            sheet = A3 if spread else A4
+            page_size = landscape(sheet) if wide else sheet
+            template = 'spread' if spread else 'plate'
+            new_sheet(template + ('-wide' if wide else ''))
+            width, height = page_size
+            usable_width, usable_height = width - 60, height - 88
+            title = para(ident + ' · ' + (label if raster == path else 'Збільшена частина кадру'), 'h2')
+            row = (figure.get('row_locator') or loc) if raster == path else figure['detail_caption']
+            position = para(row, 'caption')
+            transcription = para(transcript or 'Для цього попереднього видання транскрипцію не внесено.', 'body')
+            captions = [position, para('Транскрипція', 'caption'), transcription]
+            if translation:
+                captions.extend([para('Переклад українською', 'caption'), para(translation)])
+            if exact_url:
+                captions.append(Paragraph(external_link(exact_url, 'Відкрити оригінал · ' + loc), styles['small']))
+            else:
+                captions.append(para(figure.get('no_viewer_reason') or 'Точну адресу кадру не зафіксовано.', 'small'))
+            if not review.get('complete'):
+                captions.append(para('Повноту рядка ще потрібно засвідчити.', 'small'))
+            # Короткі підписи повністю вміщуються під кадром. Довгі транскрипції
+            # починаються там само й продовжуються на наступному аркуші.
+            text_height = sum(part.wrap(usable_width, usable_height)[1] + part.getSpaceBefore() +
+                              part.getSpaceAfter() for part in [title, *captions])
+            image_height = max(usable_height * 0.52, usable_height - text_height - 2)
+            scale = min(usable_width / pic.imageWidth, image_height / pic.imageHeight)
+            pic.drawWidth, pic.drawHeight = pic.imageWidth * scale, pic.imageHeight * scale
+            story.extend([title, pic, *captions])
+        new_sheet('text')
 
     placed = set()
     for section in sections:
-        section_start = len(story)
         add(section['title'], 'h1')
         add(section['text'])
         references(section)
@@ -639,10 +737,6 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                 if (ident, path) not in placed and set(figure.get('claim_ids', [])).intersection(section.get('claim_ids', [])):
                     figure_block(ident, path, detail_path, figure, exact_url, review)
                     placed.add((ident, path))
-                    if section_start is not None:
-                        illustration = story.pop()
-                        story[section_start:] = [KeepTogether(story[section_start:] + illustration._content)]
-                        section_start = None
     if coverage['excluded']:
         add('Які огляди враховано лише частково', 'h2')
         for item in coverage['excluded']:
@@ -728,18 +822,23 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
     staging = Path(tempfile.mkdtemp(prefix='.pdf-', dir=output.parent))
     try:
         pdf = staging / 'report.pdf'
-        doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=50, rightMargin=50,
-                                topMargin=43, bottomMargin=43, title=plan['title'], author='genealogy-kit')
+        doc = BaseDocTemplate(str(pdf), pagesize=A4, title=plan['title'], author='genealogy-kit')
         def footer(canvas, document):
+            width = document.pageTemplate.pagesize[0]
             canvas.setStrokeColor(colors.HexColor('#cad6ce'))
-            canvas.line(50, 37, A4[0]-50, 37)
+            canvas.line(50, 37, width-50, 37)
             canvas.setFont('Kit', 8)
             canvas.setFillColor(muted)
             canvas.drawString(50, 25, 'Зріз ' + plan['snapshot_at'])
-            canvas.drawCentredString(A4[0]/2, 25, credit)
+            canvas.drawCentredString(width/2, 25, credit)
             credit_width = pdfmetrics.stringWidth(credit, 'Kit', 8)
-            canvas.linkURL(KIT_FEEDBACK_URL, ((A4[0]-credit_width)/2, 22, (A4[0]+credit_width)/2, 34))
-            canvas.drawRightString(A4[0] - 50, 25, str(document.page))
+            canvas.linkURL(KIT_FEEDBACK_URL, ((width-credit_width)/2, 22, (width+credit_width)/2, 34))
+            canvas.drawRightString(width - 50, 25, str(document.page))
+        for name, size, side, vertical in [('text', A4, 50, 43), ('plate', A4, 24, 38),
+                                           ('plate-wide', landscape(A4), 24, 38),
+                                           ('spread', A3, 24, 38), ('spread-wide', landscape(A3), 24, 38)]:
+            frame = Frame(side, vertical, size[0]-2*side, size[1]-2*vertical, id=name)
+            doc.addPageTemplates(PageTemplate(id=name, frames=[frame], pagesize=size, onPage=footer))
         for path, relative in assets.items():
             dest = staging / relative
             dest.parent.mkdir(exist_ok=True)
@@ -770,7 +869,7 @@ def build(root, plan_path, output, font, bold_font=None, *, include_tree=True):
                                              panel_numbers=panel_numbers, panel_index=number))
             story[after_overview:after_overview] = panel_pages + [PageBreak()]
         story.append(colophon)
-        doc.build(story, onFirstPage=footer, onLaterPages=footer)
+        doc.build(story)
         (staging / 'metrics.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         if any(digest(path.read_bytes()) != before for path, before in input_hashes.items()):
             raise ValueError('Вхідний зріз змінився під час побудови; повторіть зі сталими даними.')

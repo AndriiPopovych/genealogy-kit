@@ -34,26 +34,15 @@
         const src = scan.querySelector('.scan-view img');
         const zoom = Math.min(4, .84/w, .55/h);
         const centerX = parseFloat(box.style.left)/100 + w/2;
-        const centerY = parseFloat(box.style.top)/100 + h/2;
-        const frameH = Math.min(1, Math.max(h*zoom*1.6, .34));
-        const left = Math.min(0, Math.max(1-zoom, .5-centerX*zoom));
-        const top = Math.min(0, Math.max(frameH-zoom, frameH/2-centerY*zoom));
         const enlarged = src.cloneNode();
-        enlarged.style.width = (zoom*100) + '%';
-        enlarged.style.left = (left*100) + '%';
-        enlarged.style.top = (top/frameH*100) + '%';
+        const sheet = element('div', '', 'enlarged-sheet');
+        sheet.style.width = (zoom*100) + '%';
         const focus = element('span', '', 'region lit');
-        Object.assign(focus.style, {
-          left: ((centerX-w/2)*zoom+left)*100 + '%', top: ((centerY-h/2)*zoom+top)*100/frameH + '%',
-          width:w*zoom*100 + '%', height:h*zoom*100/frameH + '%'
-        });
-        closeup.replaceChildren(enlarged, focus);
-        const fit = () => {
-          if (enlarged !== closeup.firstChild || !src.naturalWidth) return;
-          closeup.style.aspectRatio = src.naturalWidth / (src.naturalHeight * frameH);
-          closeup.hidden = false;
-        };
-        if (src.complete) fit(); else src.addEventListener('load', fit, {once:true});
+        for (const prop of ['left', 'top', 'width', 'height']) focus.style[prop] = box.style[prop];
+        sheet.append(enlarged, focus);
+        closeup.replaceChildren(sheet);
+        closeup.hidden = false;
+        closeup.scrollLeft = centerX*sheet.clientWidth - closeup.clientWidth/2;
       }
       caption.replaceChildren(link(entry.anchor, entry.id + ' · ' + entry.source), '  ' + entry.text);
     } else {

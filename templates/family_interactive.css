@@ -28,8 +28,9 @@ a.proof {display:inline-block;margin:.2rem .25rem .2rem .45rem;padding:.16rem .5
 .scan figcaption {font:15px/1.5 system-ui;color:#354f41}
 @media print {#fan,.mark-controls,.proof {display:none!important}}
 
-.closeup {position:relative;overflow:hidden;margin:.6rem 0;border-radius:5px;background:#fff}
-.closeup img {position:absolute;max-width:none;border:0}
+.closeup {position:relative;overflow-x:auto;margin:.6rem 0;border-radius:5px;background:#fff}
+.enlarged-sheet {position:relative}
+.closeup img {display:block;width:100%;height:auto;border:0}
 @media (max-width: 32rem) {
   #fan {margin-inline:-.55rem}
   .legend {display:grid;grid-template-columns:auto auto;gap:.4rem .7rem;font-size:12px}
