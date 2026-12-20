@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0-pilot",
+  "version": "4.1.0-pilot",
   "schema_version": 1,
   "license": "MIT",
   "files": [
@@ -11,14 +11,14 @@
     },
     {
       "path": "AGENTS.md",
-      "version": "4.0.0-pilot",
-      "sha256": "d9a5b43d200f06d486c3c213cbeb5b68243a2dc38c88ee0567703a16679ab076",
+      "version": "4.1.0-pilot",
+      "sha256": "f6e150be15e7ba0a3ffed19646627600236ae62805f47343e67b9f89997a42c4",
       "type": "guide"
     },
     {
       "path": "CHANGELOG.md",
-      "version": "4.0.0-pilot",
-      "sha256": "6b3e746fb249577942dfbf678cf0c3d34d548af3c51610b7b9ebe999bdaffc6b",
+      "version": "4.1.0-pilot",
+      "sha256": "37badd701b62fbf949fbcac6c164b04fbd517e36b6302dc4b299a1a10dc1afdd",
       "type": "guide"
     },
     {
@@ -41,14 +41,14 @@
     },
     {
       "path": "README.md",
-      "version": "4.0.0-pilot",
-      "sha256": "65ff50d9de12aa76fc414ac6998560c634b1f35d9053a897b67c6cabc551e47c",
+      "version": "4.1.0-pilot",
+      "sha256": "0ab912ef90990d84b21d86452b0d177344c18dae6f108dcd1518bb2148c56a81",
       "type": "guide"
     },
     {
       "path": "RESUME_PROMPT.md",
-      "version": "3.5.1-pilot",
-      "sha256": "52d3317dc682fccf54e9d740285eaf4aae76863562339837c92d1c0b62a6be1a",
+      "version": "4.1.0-pilot",
+      "sha256": "5073adfc72053d94f2e14c770e3f448750ad2bb3d2efb788fd3fadb4e27dca7c",
       "type": "template"
     },
     {
@@ -59,14 +59,14 @@
     },
     {
       "path": "VERSION",
-      "version": "4.0.0-pilot",
-      "sha256": "9d58a6cc8669d7c99a395f49f018e415d70a915ba2598f21b953c01883124cda",
+      "version": "4.1.0-pilot",
+      "sha256": "fd8b162453798dbacd3551a8e48a5c6a4793fa1ad86643e2a836025bc725c10f",
       "type": "guide"
     },
     {
       "path": "examples/synthetic/README.md",
-      "version": "4.0.0-pilot",
-      "sha256": "aefabcfd41db5dc4a9e188507142d61f409f11adb72d7cfb76846d4be255e3b0",
+      "version": "4.1.0-pilot",
+      "sha256": "a2b2d5779ad9cd539665fa4563872b67b023af9f1dfeae3ab34a7d7414013580",
       "type": "template"
     },
     {
@@ -263,8 +263,8 @@
     },
     {
       "path": "guide/family_presentation.md",
-      "version": "4.0.0-pilot",
-      "sha256": "edc35da45fbe8bdd57051dd3bf32e9714218b475eec7464b5cb075a0b2715464",
+      "version": "4.1.0-pilot",
+      "sha256": "234af4d828f29de3982e52072a9e4ddeac9e1c9abcf6363530bce0cc74a9e87f",
       "type": "guide"
     },
     {
@@ -299,20 +299,20 @@
     },
     {
       "path": "guide/tools_and_memory.md",
-      "version": "3.0.2-pilot",
-      "sha256": "e37dd8d017ef33627f372077923cdbbb74d404b5744f2399d03351f4432727e7",
+      "version": "4.1.0-pilot",
+      "sha256": "d71deb8202354ea055e1b3dbf8b07c59a272388b00b158296d8d54d1dc30b7a3",
       "type": "guide"
     },
     {
       "path": "guide/upgrade.md",
-      "version": "4.0.0-pilot",
-      "sha256": "823aec822125f4958ab944760f71df45ef87625a88486920dee80a8844bcac53",
+      "version": "4.1.0-pilot",
+      "sha256": "7592065422add737df58ee578f21fc37b48c16c3bd694fe3d1db0cb3e1e59530",
       "type": "guide"
     },
     {
       "path": "guide/workflow.md",
-      "version": "4.0.0-pilot",
-      "sha256": "11c2e7afd36ffbeb04dfafbb539f3c7dd5f5dd7f6135c71a8fc16e63d918a289",
+      "version": "4.1.0-pilot",
+      "sha256": "86fd699d832baf19e5af25f0c438d4ec83838c710de7c73689b8c4b759997789",
       "type": "guide"
     },
     {
@@ -686,8 +686,8 @@
     },
     {
       "path": "guide/research_updates.md",
-      "version": "4.0.0-pilot",
-      "sha256": "d085a9368cf5620cacf0db3b9c4297086cbafc1c9ce7c982560142b09c20f655",
+      "version": "4.1.0-pilot",
+      "sha256": "8fec7f61fdd6d63638c180a31bb1018faa26d4561eea6a35e7e733a8f9c189f0",
       "type": "guide"
     },
     {
@@ -704,14 +704,14 @@
     },
     {
       "path": "guide/research_control.md",
-      "version": "3.0.2-pilot",
-      "sha256": "fd7b472033baf0a8f21799b48a1215e1be4f15199d467deada61cf4bc9fa048c",
+      "version": "4.1.0-pilot",
+      "sha256": "b1205451b077acea07949f2e294db4d0450ed5345ab1a438c1b5e65fbd184c53",
       "type": "guide"
     },
     {
       "path": "guide/pdf_reports.md",
-      "version": "4.0.0-pilot",
-      "sha256": "e65f197b091745674ca148e76ed7746753f401dc4596766fe3c292cde9a02d48",
+      "version": "4.1.0-pilot",
+      "sha256": "455f89f515520c927349bc3c0a837e86507694a5d4f9a906ec5993928dc2b1bb",
       "type": "guide"
     },
     {
@@ -866,8 +866,8 @@
     },
     {
       "path": "guide/edition_files.md",
-      "version": "4.0.0-pilot",
-      "sha256": "73a2533b01267a6e0ec80029972518034353b4ef182038c69f9809abef73eb7d",
+      "version": "4.1.0-pilot",
+      "sha256": "df2683e1b6b416bcafa542b389d8a36fa04fde16eb254f3d0ee11922c9cb8c13",
       "type": "guide"
     },
     {

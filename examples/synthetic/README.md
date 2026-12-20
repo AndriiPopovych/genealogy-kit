@@ -12,7 +12,7 @@ SEARCH1–3 розділяють дві частини одного умовно
 
 [Навчальний HTML-огляд](exports/research-update/index.html) показує перший загальний зріз, локальні висновки й виправлення CHANGE1. У ньому немає вигаданого попереднього звіту або нових реєстрових фактів. Завантажте файл і відкрийте у браузері; джерельні посилання працюють у повній копії комплекту.
 
-[Батькове ім’я Тихона](exports/family-report/index.html) — історія про те, чому два записи по-різному називають батька однієї людини. Її можна [прочитати у PDF](exports/family-report/report.pdf), відкрити [велике дерево](exports/family-report/tree.pdf) та [порівняти записи](exports/family-report/materials.html#evidence). Автор підготував [рукопис](edition/book.html) та [опис його джерел](edition/evidence.json). Порядок комплектування описано в [технічній інструкції](../../guide/edition_files.md).
+[Батькове ім’я Тихона](exports/family-report/index.html) — короткий навчальний нарис про два записи з різними іменами батька. Він показує комплектування [окремої історії у PDF](exports/family-report/report.pdf), [великого дерева](exports/family-report/tree.pdf) та [переглядача записів](exports/family-report/materials.html#evidence) з [рукопису](edition/book.html) й [опису джерел](edition/evidence.json). Для повного видання родини застосуйте [інструкцію до звіту](../../guide/pdf_reports.md). [Технічний порядок комплектування](../../guide/edition_files.md).
 
 [Сценарії керування пошуком](research-control-scenarios.md) перевіряють ранню зупинку, малокорисні повтори, втрату входу й ліміти.
 

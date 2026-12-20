@@ -92,4 +92,4 @@ python3 tools/affected_records.py . C0001
 
 Рішення continue / goal_reached / paused_input / paused_resource / stopped_low_yield та їхні підстави ведіть за [research_control.md](research_control.md). Завершення активної сесії не означає фонової роботи. Збережена черга дозволяє відновлення, але не запускає його сама. Не очікуйте працівників так довго одним викликом, що не можете дати коротке оновлення стану.
 
-PDF на змістовних етапах і перевірка його сторінок — за [research_updates.md](research_updates.md). Необов’язковий локальний генератор та його залежності описані в [pdf_reports.md](pdf_reports.md).
+[Проміжні результати](research_updates.md) і [родинний звіт](pdf_reports.md) мають окремі інструкції. Технічний порядок додавання дерева й інтерактивних матеріалів до готового звіту та залежності інструмента описані в [edition_files.md](edition_files.md).
